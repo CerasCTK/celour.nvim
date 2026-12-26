@@ -11,10 +11,15 @@ local function mix(bg, fg, weight)
     return ("#%02X%02X%02X"):format(channel(2), channel(4), channel(6))
 end
 
+function M.gutter(c, git)
+    return require("celour.palettes.gutter")(c, git, mix)
+end
+
 function M.palette()
     local mode, key = vim.o.background, vim.g.celour_variant
     local c = vim.tbl_extend("force", {}, palettes.get(mode, key))
     local git = c.git
+    c.gutter = M.gutter(c, git)
     c.icon_roles = palettes.icon_roles(key)
     c.git_deleted = git.deleted
     c.completion = mix(c.panel, c.menu, 0.15)

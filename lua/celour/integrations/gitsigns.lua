@@ -1,7 +1,7 @@
 local signs = {
     Add = { "added", "add" },
     Change = { "modified", "change" },
-    Changedelete = { "modified", "change" },
+    Changedelete = { "changedelete", "change" },
     Delete = { "deleted", "delete" },
     Topdelete = { "deleted", "delete" },
     Untracked = { "untracked", "untracked" },
@@ -11,13 +11,15 @@ return function(paint, link, p)
     for kind, role in pairs(signs) do
         local base = "GitSigns" .. kind
         local staged = "GitSignsStaged" .. kind
-        local fg = p.git[role[1]]
-        link("CelourGit" .. role[1], base .. " " .. base .. "Nr")
-        vim.api.nvim_set_hl(0, base .. "Cul", { fg = fg, bg = p.cursor_line, bold = true })
-        -- Keep staged marks legible on light backgrounds without enabling them.
-        vim.api.nvim_set_hl(0, staged, { fg = fg, italic = true })
+        local fg = p.git[role[1]] or p.gutter[kind]
+        local dim = p.gutter[kind == "Topdelete" and "StagedDelete" or "Staged" .. kind]
+        local set = vim.api.nvim_set_hl
+        set(0, base, { fg = fg })
+        link(base, base .. "Nr")
+        set(0, base .. "Cul", { fg = fg, bg = p.cursor_line, bold = true })
+        set(0, staged, { fg = dim })
         link(staged, staged .. "Nr")
-        vim.api.nvim_set_hl(0, staged .. "Cul", { fg = fg, bg = p.cursor_line, italic = true, bold = true })
+        set(0, staged .. "Cul", { fg = dim, bg = p.cursor_line, bold = true })
         paint(base .. "Ln " .. staged .. "Ln", nil, role[2])
     end
 

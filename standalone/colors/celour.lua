@@ -201,10 +201,15 @@ factories["celour"] = function()
         return ("#%02X%02X%02X"):format(channel(2), channel(4), channel(6))
     end
 
+    function M.gutter(c, git)
+        return require("celour.palettes.gutter")(c, git, mix)
+    end
+
     function M.palette()
         local mode, key = vim.o.background, vim.g.celour_variant
         local c = vim.tbl_extend("force", {}, palettes.get(mode, key))
         local git = c.git
+        c.gutter = M.gutter(c, git)
         c.icon_roles = palettes.icon_roles(key)
         c.git_deleted = git.deleted
         c.completion = mix(c.panel, c.menu, 0.15)
@@ -407,7 +412,7 @@ factories["celour.integrations.gitsigns"] = function()
     local signs = {
         Add = { "added", "add" },
         Change = { "modified", "change" },
-        Changedelete = { "modified", "change" },
+        Changedelete = { "changedelete", "change" },
         Delete = { "deleted", "delete" },
         Topdelete = { "deleted", "delete" },
         Untracked = { "untracked", "untracked" },
@@ -417,13 +422,15 @@ factories["celour.integrations.gitsigns"] = function()
         for kind, role in pairs(signs) do
             local base = "GitSigns" .. kind
             local staged = "GitSignsStaged" .. kind
-            local fg = p.git[role[1]]
-            link("CelourGit" .. role[1], base .. " " .. base .. "Nr")
-            vim.api.nvim_set_hl(0, base .. "Cul", { fg = fg, bg = p.cursor_line, bold = true })
-            -- Keep staged marks legible on light backgrounds without enabling them.
-            vim.api.nvim_set_hl(0, staged, { fg = fg, italic = true })
+            local fg = p.git[role[1]] or p.gutter[kind]
+            local dim = p.gutter[kind == "Topdelete" and "StagedDelete" or "Staged" .. kind]
+            local set = vim.api.nvim_set_hl
+            set(0, base, { fg = fg })
+            link(base, base .. "Nr")
+            set(0, base .. "Cul", { fg = fg, bg = p.cursor_line, bold = true })
+            set(0, staged, { fg = dim })
             link(staged, staged .. "Nr")
-            vim.api.nvim_set_hl(0, staged .. "Cul", { fg = fg, bg = p.cursor_line, italic = true, bold = true })
+            set(0, staged .. "Cul", { fg = dim, bg = p.cursor_line, bold = true })
             paint(base .. "Ln " .. staged .. "Ln", nil, role[2])
         end
 
@@ -911,6 +918,48 @@ factories["celour.palettes.corona"] = function()
             },
         },
     }
+end
+
+factories["celour.palettes.gutter"] = function()
+    -- Add 0.05 to relative luminance for contrast comparisons.
+    local function luminance(hex)
+        local function channel(i)
+            local v = tonumber(hex:sub(i, i + 1), 16) / 255
+            return v <= 0.04045 and v / 12.92 or ((v + 0.055) / 1.055) ^ 2.4
+        end
+        return 0.05 + 0.2126 * channel(2) + 0.7152 * channel(4) + 0.0722 * channel(6)
+    end
+
+    local cache = setmetatable({}, { __mode = "k" })
+    return function(c, git, mix)
+        -- The same Git palette is reused by lualine and colorscheme reloads.
+        if cache[git] then
+            return cache[git]
+        end
+        local bg, line = luminance(c.bg), luminance(c.cursor_line)
+        local function staged(fg)
+            -- Fade toward the editor background, including on light themes.
+            for amount = 22, 2, -2 do
+                local color = mix(fg, c.bg, amount / 100)
+                local y = luminance(color)
+                if y >= 4.5 * math.max(bg, line) or y <= math.min(bg, line) / 4.5 then
+                    return color
+                end
+            end
+            return fg
+        end
+        local combined = mix(git.modified, git.deleted, 0.5)
+        local colors = {
+            Changedelete = combined,
+            StagedAdd = staged(git.added),
+            StagedChange = staged(git.modified),
+            StagedChangedelete = staged(combined),
+            StagedDelete = staged(git.deleted),
+            StagedUntracked = staged(git.untracked),
+        }
+        cache[git] = colors
+        return colors
+    end
 end
 
 factories["celour.palettes"] = function()

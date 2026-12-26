@@ -46,6 +46,15 @@ for _, key in ipairs({ "corona", "ocean", "iris", "moss", "camellia", "polaris" 
             assert(group.fg or group.bg, name)
         end
         git.setup_highlights()
+        for _, prefix in ipairs({ "GitSigns", "GitSignsStaged" }) do
+            local mixed = hl(prefix .. "Changedelete").fg
+            assert(mixed ~= hl(prefix .. "Change").fg and mixed ~= hl(prefix .. "Delete").fg)
+            assert(hl(prefix .. "Topdelete").fg == hl(prefix .. "Delete").fg)
+        end
+        for _, suffix in ipairs({ "", "Cul", "Nr" }) do
+            local staged = hl("GitSignsStagedChange" .. suffix)
+            assert(not staged.italic and staged.fg ~= hl("GitSignsChange" .. suffix).fg)
+        end
         assert(hl("GitSignsAddCul").fg == hl("NeoTreeGitAdded").fg)
         assert(hl("GitSignsChange").fg == hl("NeoTreeGitModified").fg)
         assert(hl("GitSignsDelete").fg == hl("NeoTreeGitDeleted").fg)

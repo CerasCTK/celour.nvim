@@ -100,7 +100,7 @@ Glass dùng mức hiện tại của Celour (mặc định 8) khi `winblend` c�
 
 ## Gitsigns và statuscol
 
-Gitsigns dùng cùng màu thêm, sửa, xóa và chưa theo dõi với Neo-tree. Dòng hiện tại dùng dấu đậm. Preview hunk, diff từng từ, dòng ảo và blame dùng màu của biến thể hiện tại. Celour khai báo cả nhóm staged nhưng giữ nguyên tùy chọn `signs_staged_enable` của plugin.
+Gitsigns dùng cùng màu thêm, sửa, xóa và chưa theo dõi với Neo-tree. Dòng hiện tại dùng dấu đậm. Dấu đã stage đứng thẳng và dịu hơn, với độ tương phản tối thiểu 4,5:1 trên cả nền thường và dòng hiện tại của sáu bảng màu. Dấu vừa sửa vừa xóa dùng màu trung gian giữa sửa và xóa. Ký hiệu do Gitsigns quyết định. Preview hunk, diff từng từ, dòng ảo và blame dùng màu của biến thể hiện tại. Celour khai báo cả nhóm staged nhưng giữ nguyên tùy chọn `signs_staged_enable` của plugin.
 
 statuscol dùng các nhóm gốc `SignColumn`, `CursorLineSign`, `LineNr`, `CursorLineNr`, `FoldColumn` và `CursorLineFold`. Celour chỉ tô màu, giữ nguyên các segment, biểu tượng, phím tắt và xử lý nhấp chuột. Các nhóm này cũng áp dụng cho cột mặc định của Neovim.
 

@@ -159,9 +159,15 @@ local function check_windows()
     assert(hl("DiffAdd").bg ~= hl("DiffChange").bg and hl("DiffChange").bg ~= hl("DiffDelete").bg)
     for _, kind in ipairs({ "Add", "Change", "Delete", "Topdelete", "Changedelete", "Untracked" }) do
         local base = "GitSigns" .. kind
-        for _, name in ipairs({ base, "GitSignsStaged" .. kind }) do
+        local staged = "GitSignsStaged" .. kind
+        assert(hl(staged).fg ~= hl(base).fg, staged)
+        assert(
+            contrast(hl(staged).fg, hl("Normal").bg, 4.5, staged) < contrast(hl(base).fg, hl("Normal").bg, 4.5, base)
+        )
+        for _, name in ipairs({ base, staged }) do
             local active = hl(name .. "Cul")
-            assert(hl(name .. "Nr").fg == hl(base).fg and active.fg == hl(base).fg)
+            assert(hl(name .. "Nr").fg == hl(name).fg and active.fg == hl(name).fg)
+            assert(not hl(name).italic and not hl(name .. "Nr").italic and not active.italic, name)
             assert(active.bold and active.bg == hl("CursorLine").bg)
             contrast(active.fg, active.bg, 4.5, name)
         end
