@@ -802,15 +802,12 @@ local plugins = (function()
         )
         link("PmenuMatch", "TelescopeMatching SnacksPickerMatch MiniPickMatchRanges WhichKeyValue")
         link("Title", "TelescopePromptPrefix WhichKey WhichKeyGroup TroubleSource TroubleCount QuickerHeader")
-        link(
-            "Directory",
-            "OilDir OilDirIcon NvimTreeFolderName NvimTreeOpenedFolderName NeoTreeDirectoryName NeoTreeDirectoryIcon MiniFilesDirectory"
-        )
+        link("Directory", "OilDir OilDirIcon NvimTreeFolderName NvimTreeOpenedFolderName MiniFilesDirectory")
         link(
             "Comment",
-            "OilHidden OilLinkTarget NvimTreeGitIgnored NeoTreeGitIgnored SnacksPickerComment TroubleLocation QuickerFilename"
+            "OilHidden OilLinkTarget NvimTreeGitIgnored SnacksPickerComment TroubleLocation QuickerFilename"
         )
-        link("Function", "NvimTreeRootFolder NeoTreeRootName MiniFilesTitleFocused")
+        link("Function", "NvimTreeRootFolder MiniFilesTitleFocused")
         link(
             "CurSearch",
             "FlashLabel LeapLabelPrimary LeapLabelSecondary HopNextKey SneakLabel HlSearchLensCur IncSearchLensCur"
@@ -824,6 +821,32 @@ local plugins = (function()
             "BookmarkLine MarksSignHL MiniCursorword MiniCursorwordCurrent IlluminatedWordText IlluminatedWordRead"
         )
         link("LspReferenceWrite", "IlluminatedWordWrite")
+        -- Neo-tree keeps its own groups for the source selector and floating panels.
+        link("Pmenu", "NeoTreeNormal NeoTreeNormalNC NeoTreeSignColumn")
+        link("NormalFloat", "NeoTreeFloatNormal")
+        link("FloatBorder", "NeoTreeFloatBorder")
+        link("FloatTitle", "NeoTreeFloatTitle")
+        link("StatusLine", "NeoTreeStatusLine")
+        link("StatusLineNC", "NeoTreeStatusLineNC")
+        link("Directory", "NeoTreeDirectoryName NeoTreeDirectoryIcon")
+        link("DiagnosticError", "NeoTreeGitConflict")
+        link("Added", "NeoTreeGitStaged")
+        link("Changed", "NeoTreeGitUnstaged NeoTreeModified")
+        link("DiagnosticInfo", "NeoTreeGitRenamed NeoTreeGitUntracked")
+        paint("NeoTreeCursorLine", nil, "focus")
+        paint("NeoTreeSelected NeoTreePreview", "bright", "selection", "bold")
+        paint("NeoTreeRootName NeoTreeFilterTerm", "accent", nil, "bold")
+        paint("NeoTreeFileName NeoTreeFileIcon", "fg")
+        paint("NeoTreeFileNameOpened NeoTreeFileStatsHeader", "bright", nil, "bold")
+        paint("NeoTreeExpander NeoTreeBufferNumber NeoTreeDotfile NeoTreeSymbolicLinkTarget", "subtle")
+        paint("NeoTreeDimText NeoTreeFadeText1 NeoTreeFadeText2 NeoTreeMessage NeoTreeFileStats", "muted")
+        paint("NeoTreeGitIgnored NeoTreeHiddenByName NeoTreeIgnored NeoTreeWindowsHidden", "muted")
+        paint("NeoTreeIndentMarker NeoTreeWinSeparator NeoTreeVertSplit", "border")
+        paint("NeoTreeEndOfBuffer", "panel", "panel")
+        paint("NeoTreeTitleBar NeoTreeTabActive", "accent", "panel", "bold")
+        paint("NeoTreeTabInactive", "muted", "panel")
+        paint("NeoTreeTabSeparatorActive NeoTreeTabSeparatorInactive", "border", "panel")
+
         -- Snacks Explorer, buffers and Git status use the same picker windows.
         link("Pmenu", "SnacksNormal SnacksNormalNC SnacksPicker SnacksPickerBox SnacksPickerList SnacksPickerInput")
         link("NormalFloat", "SnacksPickerPreview")
