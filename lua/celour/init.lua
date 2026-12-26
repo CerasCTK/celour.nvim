@@ -1,4 +1,5 @@
 local palettes = require("celour.palettes")
+local plugins = require("celour.plugins")
 local M = {}
 
 local function mix(bg, fg, weight)
@@ -162,6 +163,7 @@ function M.load()
     for name, tone in pairs({ Bad = "error", Cap = "warn", Rare = "info", Local = "subtle" }) do
         paint("Spell" .. name, nil, nil, "undercurl", tone)
     end
+    plugins(paint, link)
     for i, color in ipairs(p.terminal) do
         vim.g["terminal_color_" .. (i - 1)] = color
     end
