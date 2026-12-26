@@ -1,3 +1,60 @@
+-- Slanted separators use the strip background as ink. Bufferline also copies
+-- each buffer's highlight into dynamically generated file icon groups.
+local function setup_bufferline(c)
+    local api = vim.api
+    local group = api.nvim_create_augroup("CelourBufferline", { clear = true })
+    local function apply()
+        local config = package.loaded["bufferline.config"]
+        local hl = package.loaded["bufferline.highlights"]
+        local cfg = config and config.get and config.get()
+        if not (cfg and cfg.options and cfg.highlights and hl and hl.set) then
+            return
+        end
+        local style = cfg.options.separator_style
+        if not (style == "slant" or style == "padded_slant" or style == "slope" or style == "padded_slope") then
+            return
+        end
+        if cfg.options.themable == false or (cfg.user and cfg.user.highlights) then
+            return
+        end
+        local fill = c.tab_strip
+        for name, spec in pairs(cfg.highlights) do
+            local edge = name:match("^separator") or name:match("^tab_separator")
+            local strip = name == "fill"
+                or name == "trunc_marker"
+                or name == "offset_separator"
+                or name == "group_separator"
+            if spec.hl_group and spec.bg and name ~= "group_label" then
+                spec.bg = strip and fill or name:match("_selected$") and c.active_tab or c.raised
+                if edge then
+                    spec.fg = fill
+                elseif name == "indicator_visible" then
+                    spec.fg = spec.bg
+                end
+                -- Keep the selected underline continuous across both slanted edges.
+                if spec.underline then
+                    spec.sp = c.accent
+                end
+                spec.default = false
+                hl.set(spec.hl_group, spec)
+            end
+        end
+        if hl.reset_icon_hl_cache then
+            hl.reset_icon_hl_cache()
+        end
+    end
+    api.nvim_create_autocmd("OptionSet", { group = group, pattern = "tabline", callback = apply })
+    api.nvim_create_autocmd("VimEnter", { group = group, once = true, callback = apply })
+    api.nvim_create_autocmd("ColorScheme", { group = group, pattern = "celour", callback = apply })
+    api.nvim_create_autocmd("ColorSchemePre", {
+        group = group,
+        once = true,
+        callback = function()
+            api.nvim_clear_autocmds({ group = group })
+        end,
+    })
+end
+
 return function(paint, link, colors, icon_roles)
     link("CursorLine", "TreesitterContext TreesitterContextLineNumber")
     paint("TreesitterContextBottom TreesitterContextLineNumberBottom", nil, nil, "underline", "guide")
@@ -168,10 +225,10 @@ return function(paint, link, colors, icon_roles)
     link("Title", "DapUIScope DapUIThread DapUIWatchesValue DapUIFrameName NeotestFocused")
     link("Function", "DapUIFunction DapUIPlayPause DapUIRestart")
     link("Visual", "DapStoppedLine DapUIBreakpointsLine")
-    link("TabLineFill", "BufferLineFill BufferLineSeparator BufferLineSeparatorSelected MiniTablineFill")
-    link("TabLine", "BufferLineBackground BufferLineBufferVisible BufferLineTab MiniTablineHidden MiniTablineVisible")
-    link("TabLineSel", "BufferLineBufferSelected BufferLineTabSelected BufferLineIndicatorSelected MiniTablineCurrent")
-    link("Title", "BufferLineModified BufferLineModifiedSelected BufferLineModifiedVisible")
+    setup_bufferline(colors)
+    link("TabLineFill", "MiniTablineFill")
+    link("TabLine", "MiniTablineHidden MiniTablineVisible")
+    link("TabLineSel", "MiniTablineCurrent")
     link("StatusLine", "MiniStatuslineFileinfo MiniStatuslineDevinfo MiniStatuslineFilename")
     link("CurSearch", "MiniStatuslineModeNormal MiniStatuslineModeInsert MiniStatuslineModeVisual")
     link("Title", "DashboardHeader AlphaHeader SnacksDashboardHeader MiniStarterHeader LazyH1 MasonHeader FidgetTitle")
