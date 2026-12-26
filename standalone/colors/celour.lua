@@ -992,6 +992,22 @@ local plugins = (function()
     end
 
     return function(paint, link, colors, icon_roles)
+        -- Dropbar overlays the row, symbol and icon independently.
+        link("NormalFloat", "DropBarMenuNormalFloat")
+        link("FloatBorder", "DropBarMenuFloatBorder")
+        link("PmenuSbar", "DropBarMenuSbar")
+        link("PmenuThumb", "DropBarMenuThumb")
+        paint("DropBarMenuCurrentContext", "accent", "raised", "bold")
+        paint("DropBarMenuHoverEntry", "bright", "drop_hover", "bold")
+        paint("DropBarMenuHoverIcon DropBarMenuHoverSymbol", "bright", nil, "bold")
+        paint("DropBarIconUIIndicator DropBarIconUISeparatorMenu", "subtle")
+        paint("DropBarIconUISeparator DropBarIconUISeparatorNC", "muted")
+        paint("DropBarCurrentContext DropBarCurrentContextName", "bright", "focus", "bold")
+        paint("DropBarCurrentContextIcon DropBarHover", "accent", "focus", "bold")
+        paint("DropBarPreview", nil, "focus")
+        paint("DropBarFzfMatch DropBarIconUIPickPivot", "accent", nil, "bold")
+        link("Constant", "DropBarIconKindEnumMember")
+
         link("CursorLine", "TreesitterContext TreesitterContextLineNumber")
         paint("TreesitterContextBottom TreesitterContextLineNumberBottom", nil, nil, "underline", "guide")
         paint("IblIndent IblWhitespace SnacksIndent MiniIndentscopeSymbolOff", "guide")
@@ -1271,6 +1287,7 @@ local celour = (function()
         c.float = mix(c.panel, c.func, 0.045)
         c.rim = mix(c.border, c.func, 0.32)
         c.focus = mix(c.panel, c.menu, 0.12)
+        c.drop_hover = mix(c.panel, c.menu, 0.17)
         c.add = mix(c.bg, git.added, 0.11)
         c.change = mix(c.bg, git.modified, 0.10)
         c.delete = mix(c.bg, git.deleted, 0.11)
@@ -1653,6 +1670,7 @@ local celour = (function()
         end
         package.loaded["lualine.themes.celour"] = nil
         plugins(paint, link, p, palettes.icon_roles(vim.g.celour_variant))
+        set_hl(0, "CelourDropbarCursor", { bg = p.drop_hover, blend = 100 })
         setup_commit()
         setup_glass()
         for i, color in ipairs(p.terminal) do

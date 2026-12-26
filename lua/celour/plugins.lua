@@ -56,6 +56,22 @@ local function setup_bufferline(c)
 end
 
 return function(paint, link, colors, icon_roles)
+    -- Dropbar overlays the row, symbol and icon independently.
+    link("NormalFloat", "DropBarMenuNormalFloat")
+    link("FloatBorder", "DropBarMenuFloatBorder")
+    link("PmenuSbar", "DropBarMenuSbar")
+    link("PmenuThumb", "DropBarMenuThumb")
+    paint("DropBarMenuCurrentContext", "accent", "raised", "bold")
+    paint("DropBarMenuHoverEntry", "bright", "drop_hover", "bold")
+    paint("DropBarMenuHoverIcon DropBarMenuHoverSymbol", "bright", nil, "bold")
+    paint("DropBarIconUIIndicator DropBarIconUISeparatorMenu", "subtle")
+    paint("DropBarIconUISeparator DropBarIconUISeparatorNC", "muted")
+    paint("DropBarCurrentContext DropBarCurrentContextName", "bright", "focus", "bold")
+    paint("DropBarCurrentContextIcon DropBarHover", "accent", "focus", "bold")
+    paint("DropBarPreview", nil, "focus")
+    paint("DropBarFzfMatch DropBarIconUIPickPivot", "accent", nil, "bold")
+    link("Constant", "DropBarIconKindEnumMember")
+
     link("CursorLine", "TreesitterContext TreesitterContextLineNumber")
     paint("TreesitterContextBottom TreesitterContextLineNumberBottom", nil, nil, "underline", "guide")
     paint("IblIndent IblWhitespace SnacksIndent MiniIndentscopeSymbolOff", "guide")

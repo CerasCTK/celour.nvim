@@ -21,6 +21,7 @@ function M.palette()
     c.float = mix(c.panel, c.func, 0.045)
     c.rim = mix(c.border, c.func, 0.32)
     c.focus = mix(c.panel, c.menu, 0.12)
+    c.drop_hover = mix(c.panel, c.menu, 0.17)
     c.add = mix(c.bg, git.added, 0.11)
     c.change = mix(c.bg, git.modified, 0.10)
     c.delete = mix(c.bg, git.deleted, 0.11)
@@ -403,6 +404,7 @@ function M.load()
     end
     package.loaded["lualine.themes.celour"] = nil
     plugins(paint, link, p, palettes.icon_roles(vim.g.celour_variant))
+    set_hl(0, "CelourDropbarCursor", { bg = p.drop_hover, blend = 100 })
     setup_commit()
     setup_glass()
     for i, color in ipairs(p.terminal) do
