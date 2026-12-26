@@ -107,45 +107,19 @@ Restart Neovim to pick up edits, or use [live reload](#live-reload) while you wo
 
 ## Switching themes
 
-Run these commands inside Neovim. They only affect the current session.
+Try `:Celour ocean`. If you forget a name, type `:Celour ` and press **Tab**. Type a few letters first to narrow the list. For example, `:Celour c<Tab>` matches `camellia` and `corona`.
 
-| Action | Command |
+| Command | What it does |
 | --- | --- |
-| Load Celour | `:colorscheme celour` |
-| Try Ocean | `:let g:celour_variant = 'ocean' \| colorscheme celour` |
-| Switch to light mode | `:set background=light` |
-| Switch to dark mode | `:set background=dark` |
-| Return to Neovim’s default theme | `:colorscheme default` |
+| `:Celour iris` | Switch to Iris and keep the current background |
+| `:Celour` | Reload the last Celour palette, even after switching away |
+| `:set background=light` | Use the light version |
+| `:set background=dark` | Use the dark version |
+| `:colorscheme default` | Return to Neovim’s default theme |
 
-Replace `ocean` with any key from the palette table. To browse other installed themes, type `:colorscheme ` and press Tab.
+The plugin registers `:Celour` when it loads. With the standalone file, run `:colorscheme celour` once per session to register it. If your config already does that at startup, you’re all set.
 
-<details>
-<summary><strong>Optional shortcut for switching palettes</strong></summary>
-
-If you switch often, add this to `init.lua`. Then type `:Celour iris`, or use Tab to complete a palette name. Running `:Celour` on its own reloads your current choice.
-
-```lua
-local palettes = { "corona", "ocean", "iris", "moss", "camellia", "polaris" }
-
-vim.api.nvim_create_user_command("Celour", function(opts)
-    if opts.args ~= "" then
-        if not vim.tbl_contains(palettes, opts.args) then
-            error("Unknown Celour palette: " .. opts.args)
-        end
-        vim.g.celour_variant = opts.args
-    end
-    vim.cmd.colorscheme("celour")
-end, {
-    nargs = "?",
-    complete = function(prefix)
-        return vim.tbl_filter(function(name)
-            return vim.startswith(name, prefix)
-        end, palettes)
-    end,
-})
-```
-
-</details>
+If you copied the old `nvim_create_user_command("Celour", ...)` example into your config, remove it and restart Neovim. Celour leaves existing commands alone.
 
 To keep Ocean light on startup, put these lines where your installation snippet loads Celour. With lazy.nvim, put them inside `config`.
 
@@ -267,6 +241,8 @@ Run these commands from the repository root to rebuild the [standalone file](sta
 ```sh
 nvim --clean -n -i NONE --headless -l standalone/build.lua
 nvim --clean -n -i NONE --headless -l tests/check.lua
+nvim --clean -n -i NONE --headless -l tests/command.lua
+nvim --clean -n -i NONE --headless -l tests/command.lua standalone
 nvim --clean -n -i NONE --headless -l tests/session.lua standalone
 nvim --clean -n -i NONE --headless -l tests/semantic.lua
 nvim --clean -n -i NONE --headless -l tests/semantic.lua standalone

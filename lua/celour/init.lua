@@ -39,6 +39,8 @@ function M.palette()
 end
 
 function M.load(lualine_loader)
+    -- Standalone installs and early startup can skip plugin/celour.lua.
+    require("celour.command")()
     local p = M.palette()
     local state = runtime.start(lualine_loader)
     vim.cmd("highlight clear")
