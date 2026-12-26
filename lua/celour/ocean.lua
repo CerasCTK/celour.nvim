@@ -39,6 +39,8 @@ return {
         info = "#84BEE7",
         hint = "#95CA9B",
 
+        icon_azure = "#A3CBE6",
+        icon_cyan = "#B2D9EE",
         icon_purple = "#92BACC",
         -- ANSI 0–7, then their bright counterparts.
         terminal = {
@@ -85,6 +87,8 @@ return {
         info = "#084D78",
         hint = "#185637",
 
+        icon_azure = "#244D67",
+        icon_cyan = "#085064",
         icon_purple = "#204F69",
         -- ANSI 0–7, then their bright counterparts.
         terminal = {

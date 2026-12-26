@@ -1,5 +1,4 @@
--- Static links only. No plugin imports, event handlers or keymaps.
-return function(paint, link)
+return function(paint, link, colors, icon_roles)
     link("CursorLine", "TreesitterContext TreesitterContextLineNumber")
     paint("TreesitterContextBottom TreesitterContextLineNumberBottom", nil, nil, "underline", "guide")
     paint("IblIndent IblWhitespace SnacksIndent MiniIndentscopeSymbolOff", "guide")
@@ -219,7 +218,7 @@ return function(paint, link)
     link("CursorLine", "RenderMarkdownCode RenderMarkdownCodeInline")
     link("Type", "texCmd texMathCmd texEnvArgName")
     link("Special", "texMathZone texMathDelim")
-    for _, name in ipairs({ "Azure", "Blue", "Cyan", "Green", "Grey", "Orange", "Purple", "Red", "Yellow" }) do
-        link("Special", "MiniIcons" .. name)
+    for name, role in pairs(icon_roles) do
+        vim.api.nvim_set_hl(0, "MiniIcons" .. name, { fg = colors[role] })
     end
 end

@@ -10,6 +10,33 @@ local profiles = {
 
 local M = { profiles = profiles }
 
+local mono = {
+    Azure = "fg",
+    Blue = "subtle",
+    Cyan = "folder",
+    Green = "emphasis",
+    Grey = "muted",
+    Orange = "number",
+    Purple = "type",
+    Red = "bright",
+    Yellow = "accent",
+}
+local tinted = {
+    Azure = "icon_azure",
+    Blue = "info",
+    Cyan = "icon_cyan",
+    Green = "hint",
+    Grey = "muted",
+    Orange = "number",
+    Purple = "icon_purple",
+    Red = "error",
+    Yellow = "warn",
+}
+
+function M.icon_roles(key)
+    return (profiles[key] or profiles.corona) == profiles.corona and mono or tinted
+end
+
 function M.get(mode, key)
     local profile = profiles[key] or profiles.corona
     local colors = require(profile.module)[mode]

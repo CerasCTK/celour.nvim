@@ -393,7 +393,7 @@ function M.load()
         paint("Spell" .. name, nil, nil, "undercurl", tone)
     end
     package.loaded["lualine.themes.celour"] = nil
-    plugins(paint, link)
+    plugins(paint, link, p, palettes.icon_roles(vim.g.celour_variant))
     setup_commit()
     setup_glass()
     for i, color in ipairs(p.terminal) do

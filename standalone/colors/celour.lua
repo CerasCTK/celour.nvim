@@ -43,6 +43,8 @@ local factories = {
                 info = "#A6CBCD",
                 hint = "#AACFA1",
 
+                icon_azure = "#B1C6C5",
+                icon_cyan = "#F1D8AC",
                 icon_purple = "#E8A8AE",
                 -- ANSI 0–7, then their bright counterparts.
                 terminal = {
@@ -103,6 +105,8 @@ local factories = {
                 info = "#254F51",
                 hint = "#2C563B",
 
+                icon_azure = "#314B50",
+                icon_cyan = "#674416",
                 icon_purple = "#733742",
                 -- ANSI 0–7, then their bright counterparts.
                 terminal = {
@@ -291,6 +295,8 @@ local factories = {
                 info = "#B8BEFF",
                 hint = "#9AD5BC",
 
+                icon_azure = "#AABFF2",
+                icon_cyan = "#DDD0FF",
                 icon_purple = "#CDACFF",
                 -- ANSI 0–7, then their bright counterparts.
                 terminal = {
@@ -351,6 +357,8 @@ local factories = {
                 info = "#384A82",
                 hint = "#24563D",
 
+                icon_azure = "#364F78",
+                icon_cyan = "#5A3E72",
                 icon_purple = "#603190",
                 -- ANSI 0–7, then their bright counterparts.
                 terminal = {
@@ -416,6 +424,8 @@ local factories = {
                 info = "#97CCAD",
                 hint = "#B6D080",
 
+                icon_azure = "#99C4AB",
+                icon_cyan = "#C9E2AD",
                 icon_purple = "#C2BF99",
                 -- ANSI 0–7, then their bright counterparts.
                 terminal = {
@@ -476,6 +486,8 @@ local factories = {
                 info = "#215138",
                 hint = "#365018",
 
+                icon_azure = "#2C4F3C",
+                icon_cyan = "#354F24",
                 icon_purple = "#504A32",
                 -- ANSI 0–7, then their bright counterparts.
                 terminal = {
@@ -541,6 +553,8 @@ local factories = {
                 info = "#84BEE7",
                 hint = "#95CA9B",
 
+                icon_azure = "#A3CBE6",
+                icon_cyan = "#B2D9EE",
                 icon_purple = "#92BACC",
                 -- ANSI 0–7, then their bright counterparts.
                 terminal = {
@@ -601,6 +615,8 @@ local factories = {
                 info = "#084D78",
                 hint = "#185637",
 
+                icon_azure = "#244D67",
+                icon_cyan = "#085064",
                 icon_purple = "#204F69",
                 -- ANSI 0–7, then their bright counterparts.
                 terminal = {
@@ -666,6 +682,8 @@ local factories = {
                 info = "#82BBFF",
                 hint = "#9DD4C2",
 
+                icon_azure = "#A7C2F1",
+                icon_cyan = "#B9E8FC",
                 icon_purple = "#C1CBE7",
                 -- ANSI 0–7, then their bright counterparts.
                 terminal = {
@@ -726,6 +744,8 @@ local factories = {
                 info = "#124F85",
                 hint = "#205643",
 
+                icon_azure = "#294A76",
+                icon_cyan = "#164B68",
                 icon_purple = "#433F78",
                 -- ANSI 0–7, then their bright counterparts.
                 terminal = {
@@ -768,6 +788,33 @@ local palettes = (function()
 
     local M = { profiles = profiles }
 
+    local mono = {
+        Azure = "fg",
+        Blue = "subtle",
+        Cyan = "folder",
+        Green = "emphasis",
+        Grey = "muted",
+        Orange = "number",
+        Purple = "type",
+        Red = "bright",
+        Yellow = "accent",
+    }
+    local tinted = {
+        Azure = "icon_azure",
+        Blue = "info",
+        Cyan = "icon_cyan",
+        Green = "hint",
+        Grey = "muted",
+        Orange = "number",
+        Purple = "icon_purple",
+        Red = "error",
+        Yellow = "warn",
+    }
+
+    function M.icon_roles(key)
+        return (profiles[key] or profiles.corona) == profiles.corona and mono or tinted
+    end
+
     function M.get(mode, key)
         local profile = profiles[key] or profiles.corona
         local colors = loadPalette(profile.module)[mode]
@@ -778,8 +825,7 @@ local palettes = (function()
 end)()
 
 local plugins = (function()
-    -- Static links only. No plugin imports, event handlers or keymaps.
-    return function(paint, link)
+    return function(paint, link, colors, icon_roles)
         link("CursorLine", "TreesitterContext TreesitterContextLineNumber")
         paint("TreesitterContextBottom TreesitterContextLineNumberBottom", nil, nil, "underline", "guide")
         paint("IblIndent IblWhitespace SnacksIndent MiniIndentscopeSymbolOff", "guide")
@@ -1022,8 +1068,8 @@ local plugins = (function()
         link("CursorLine", "RenderMarkdownCode RenderMarkdownCodeInline")
         link("Type", "texCmd texMathCmd texEnvArgName")
         link("Special", "texMathZone texMathDelim")
-        for _, name in ipairs({ "Azure", "Blue", "Cyan", "Green", "Grey", "Orange", "Purple", "Red", "Yellow" }) do
-            link("Special", "MiniIcons" .. name)
+        for name, role in pairs(icon_roles) do
+            vim.api.nvim_set_hl(0, "MiniIcons" .. name, { fg = colors[role] })
         end
     end
 end)()
@@ -1422,7 +1468,7 @@ local celour = (function()
             paint("Spell" .. name, nil, nil, "undercurl", tone)
         end
         package.loaded["lualine.themes.celour"] = nil
-        plugins(paint, link)
+        plugins(paint, link, p, palettes.icon_roles(vim.g.celour_variant))
         setup_commit()
         setup_glass()
         for i, color in ipairs(p.terminal) do
