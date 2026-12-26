@@ -1,222 +1,295 @@
 # Celour
 
-Sáu bảng màu cho Neovim, mỗi bảng có chế độ sáng và tối. Celour nạp bảng màu được chọn khi chạy `:colorscheme celour`.
+I started Celour because I wanted a black Neovim theme with just a little gold. In **Corona**, most of the code is silver. I saved the gold for constants, macros and enum members so I could pick them out in a long function.
 
-## Cài đặt
+There are now six palettes. Each has a dark and a light version, and its own colors for Git changes.
 
-Chọn một trong hai cách dưới đây trong `init.lua`. Ví dụ dùng địa chỉ dự kiến `CerasCTK/celour`. Khi repo được công khai, dùng đúng tên chủ sở hữu và tên repo trên GitHub.
+[Install](#install) · [Palettes](#palettes) · [Switching themes](#switching-themes) · [Settings](#settings) · [Plugin support](#plugin-support) · [Troubleshooting](#troubleshooting) · [Development](#development)
 
-### Neovim 0.12+ với vim.pack
+## Install
+
+Celour runs on its own. I test it on Neovim 0.12 with true color enabled. Pick one of the installation methods below, then load the theme with `:colorscheme celour`.
+
+### vim.pack
+
+On Neovim 0.12 or later, put the following in `init.lua`.
 
 ```lua
-vim.pack.add({ "https://github.com/CerasCTK/celour" })
+vim.pack.add({ "https://github.com/CerasCTK/celour.nvim" })
 
 vim.opt.termguicolors = true
-vim.opt.background = "dark"
 vim.cmd.colorscheme("celour")
 ```
 
-Nếu đã có danh sách plugin, thêm URL vào danh sách hiện tại và gọi colorscheme sau `vim.pack.add()`. Lần đầu, xác nhận cài đặt khi Neovim hỏi. Trong lúc đọc init.lua, [vim.pack.add](https://neovim.io/doc/user/pack/#vim.pack.add()) mặc định dùng `load = false`. Thư mục plugin vẫn có trên runtimepath. Celour không cần thêm lệnh packadd hay setup.
+If you already have a [`vim.pack.add`](https://neovim.io/doc/user/pack/#vim.pack.add()) list, add the URL there and load Celour after the call.
 
-### mini.deps
+<details>
+<summary><strong>lazy.nvim</strong></summary>
 
-Sau khi đã gọi `require("mini.deps").setup()`, thêm đoạn sau để nạp theme ngay khi khởi động.
-
-```lua
-MiniDeps.add("CerasCTK/celour", { bang = true })
-
-vim.opt.termguicolors = true
-vim.opt.background = "dark"
-vim.cmd.colorscheme("celour")
-```
-
-[MiniDeps.add](https://nvim-mini.org/mini.nvim/doc/mini-deps.html) hỗ trợ cú pháp rút gọn của GitHub. Nếu dùng cấu trúc `MiniDeps.now` và `MiniDeps.later`, đặt đoạn trên trong `now`.
-
-## Chọn bảng màu
-
-Mặc định là Nhật Hoa. Để đổi, đặt `vim.g.celour_variant` trước `vim.cmd.colorscheme("celour")`. Chọn `vim.opt.background = "light"` để dùng bản sáng.
+Add this table to your plugin list. A high [priority](https://lazy.folke.io/spec) loads Celour before other startup plugins.
 
 ```lua
-vim.g.celour_variant = "ocean"
-```
-
-**Nhật Hoa** là mặc định ở cả hai chế độ. Nền tối #0A0A0A, chữ bạc và vàng champagne #E6C377 cho hằng số. Số thường dùng xám ấm #BFB9AC để các bảng dữ liệu bớt chói.
-
-**Hải Mộc** (`ocean`) dùng nền biển đêm `#060F15`. Hàm và từ khóa có màu xanh biển, chuỗi và hằng số có màu xanh lá. Số và kiểu dữ liệu dùng xám xanh. Màu đỏ và vàng dành cho trạng thái như lỗi, cảnh báo và dòng bị xóa. Bản sáng giữ cách phân nhóm này trên nền trắng xanh.
-
-**Tử Nguyệt** (`iris`) dùng tím oải hương trên nền đêm, hằng số màu hồng lan và chuỗi xanh pha tím. Bản sáng chuyển sang mực tím trên nền giấy phớt tím.
-
-**Trầm Mộc** (`moss`) lấy cảm hứng từ bảng màu ấm của Gruvbox. Từ khóa xanh ô-liu, hàm xanh ngọc và hằng số hổ phách. Bản sáng dùng nền kem cùng xanh rêu đậm.
-
-**Sơn Trà** (`camellia`) dùng nền nâu son, hàm màu đào, từ khóa hồng trà và chuỗi xanh ngọc dịu. Bản sáng dùng giấy hồng ngà.
-
-**Bắc Đẩu** (`polaris`) dùng nền chàm, hàm xanh băng, từ khóa xanh tím và hằng số màu đồng. Bản sáng dùng mực lam trên nền sương.
-
-## Các bản sáng
-
-| Bảng màu | Nền | Chữ chính | Hàm | Chuỗi | Hằng số |
-- --- | --- | --- | --- | ---
-| Nhật Hoa sáng | #F4F2EC | #302E2B | #201E1A | #49473E | #714600 |
-| Hải Mộc sáng | #EEF5F4 | #20343C | #084D78 | #34531E | #095637 |
-| Tử Nguyệt sáng | #F4F0F9 | #352943 | #562189 | #364A78 | #81305E |
-| Trầm Mộc sáng | #F2EEDB | #373724 | #104D40 | #4C5018 | #734004 |
-| Sơn Trà sáng | #F8EFE8 | #42282C | #853519 | #20514B | #6D410A |
-| Bắc Đẩu sáng | #EDF3FA | #26374F | #104B83 | #16525B | #7D3919 |
-
-Dùng `:set background=light` để chuyển sang nền sáng và `:set background=dark` để trở về nền tối. Để luôn khởi động ở chế độ sáng, đặt `vim.o.background = "light"` **sau** dòng dofile nạp live.lua. Nếu dùng bản một tệp, đổi giá trị `background` trong ví dụ bên dưới thành `"light"`.
-
-Trong Neovim, sau khi đã nạp Celour, dùng một trong các lệnh sau để đổi bảng màu cho phiên hiện tại.
-
-```vim
-:lua vim.g.celour_variant = "camellia"; vim.cmd.colorscheme("celour")
-:lua vim.g.celour_variant = "polaris"; vim.cmd.colorscheme("celour")
-:lua vim.g.celour_variant = "iris"; vim.cmd.colorscheme("celour")
-:lua vim.g.celour_variant = "moss"; vim.cmd.colorscheme("celour")
-:lua vim.g.celour_variant = "ocean"; vim.cmd.colorscheme("celour")
-:lua vim.g.celour_variant = nil; vim.cmd.colorscheme("celour")
-```
-
-Để giữ Hải Mộc khi khởi động, đặt `vim.g.celour_variant = "ocean"` trước khi nạp theme. Giá trị `corona` vẫn chọn Nhật Hoa. Tên khác sẽ trở về mặc định.
-
-## Git commit, Neo-tree và window-picker
-
-Celour tô đậm phần đầu tiêu đề Git theo `vim.g.gitcommit_summary_length` (mặc định 50 cột, 0 để tắt). Neo-tree tự nhận màu. Window Picker giữ nguyên `hint = "floating-big-letter"`. Celour nhận diện hàm vẽ của plugin khi tạo cửa sổ. Nếu plugin đổi hàm này, cửa sổ sẽ dùng màu nổi thông thường.
-
-Nhật Hoa dùng vàng kim cho tệp thêm mới, champagne cho tệp chưa theo dõi và các sắc bạc cho tệp đổi tên, đã xóa hoặc bị bỏ qua. Xung đột có màu vàng đậm nét. Neo-tree chọn nhóm màu cho tên tệp và biểu tượng Git riêng biệt nên một tệp xung đột có thể mang màu sửa đổi và biểu tượng xung đột.
-
-Hải Mộc phối ngọc biển với xanh sóng, Tử Nguyệt dùng lan tím và tím lam, Trầm Mộc dùng rêu non và đồng đất, Sơn Trà dùng đào và hồng trà, Bắc Đẩu dùng băng lam và chàm. Mỗi biến thể khai báo màu Git riêng trong bảng `git` của từng chế độ. Các biểu tượng mini.icons dùng màu cú pháp của cùng bảng màu.
-
-## Semantic Tokens
-
-Celour giữ màu cú pháp bên dưới khi LSP trả về biến, tham số, thuộc tính, toán tử, chuỗi, chú thích hoặc decorator. Modifier `readonly` không tự đổi màu. Tên đã được cú pháp nhận diện là hằng số vẫn giữ màu nhấn. Tên chỉ được nhận diện là biến chỉ đọc có thể mang màu chữ thường. Enum member, macro, kiểu, hàm và phương thức dùng nhóm màu tương ứng với Tree-sitter.
-
-Các quy tắc trong `lua/celour/highlights/semantic.lua` được khai báo sẵn cho mọi bảng màu. Neovim tự áp dụng khi nhận token. Không cần cài thêm plugin, không cần gọi `setup()`. Khi thiếu parser, màu nền tảng phụ thuộc cú pháp hiện có của Neovim. Dùng `:Inspect` trên một tên để xem nhóm đang áp dụng.
-
-## numb.nvim
-
-Với phiên bản có sự kiện `User NumbPeek` và trường `float_win`, Celour tự nhận diện cửa sổ nổi. Dòng đích và số dòng được làm nổi bật, còn vùng `NumbRange` chỉ đổi nền để giữ màu cú pháp. Vì vùng này thuộc buffer, nó cũng hiện ở các cửa sổ khác đang mở cùng buffer.
-
-Glass dùng mức hiện tại của Celour (mặc định 8) khi `winblend` của cửa sổ bằng 0. Celour giữ nguyên viền, vị trí và kích thước do plugin chọn. Đặt `vim.g.celour_integrations = { numb = false }` trước khi nạp theme để bỏ tùy chỉnh cửa sổ. Màu `NumbRange` vẫn dùng được khi xem ngay trong cửa sổ gốc.
-
-## Gitsigns và statuscol
-
-Gitsigns dùng cùng màu thêm, sửa, xóa và chưa theo dõi với Neo-tree. Dòng hiện tại dùng dấu đậm. Dấu đã stage đứng thẳng và dịu hơn, với độ tương phản tối thiểu 4,5:1 trên cả nền thường và dòng hiện tại của sáu bảng màu. Dấu vừa sửa vừa xóa dùng màu trung gian giữa sửa và xóa. Ký hiệu do Gitsigns quyết định. Preview hunk, diff từng từ, dòng ảo và blame dùng màu của biến thể hiện tại. Celour khai báo cả nhóm staged nhưng giữ nguyên tùy chọn `signs_staged_enable` của plugin.
-
-statuscol dùng các nhóm gốc `SignColumn`, `CursorLineSign`, `LineNr`, `CursorLineNr`, `FoldColumn` và `CursorLineFold`. Celour chỉ tô màu, giữ nguyên các segment, biểu tượng, phím tắt và xử lý nhấp chuột. Các nhóm này cũng áp dụng cho cột mặc định của Neovim.
-
-## Cửa sổ nổi, Explorer và Git
-
-Khi dùng `:colorscheme celour`, Glass mặc định ở mức 8 cho cửa sổ LSP và Snacks được nhận diện. Blink dùng nền đặc để tránh chữ phía sau xuyên qua. Plugin quyết định kiểu viền. Glass dùng `winblend`, hiệu ứng nhòe trong preview chỉ là mô phỏng.
-
-Dropbar dùng con trỏ mảnh trong menu. Bufferline giữ kiểu phân cách nghiêng và đường gạch chân đã chọn trong plugin. Celour tôn trọng `themable = false` và cấu hình highlight riêng của Bufferline.
-
-Khi chuyển bằng `:colorscheme default` hoặc một theme khác, Celour gỡ autocmd, xóa phần đánh dấu tiêu đề Git và hoàn tác thiết lập tạm thời. Màu highlight sau đó do theme mới và plugin quản lý. Lựa chọn đã đặt trong cấu hình cá nhân vẫn được giữ. Không cần nạp script giao diện riêng.
-
-Để tắt từng hiệu ứng, đặt các tùy chọn mong muốn trước khi nạp Celour. Bỏ qua phần này để dùng mặc định.
-
-```lua
-vim.g.celour_glass = 0
-vim.g.celour_integrations = {
-    gitcommit = false,
-    dropbar_cursor = false,
-    bufferline = false,
-    window_picker = false,
+{
+    "CerasCTK/celour.nvim",
+    lazy = false,
+    priority = 1000,
+    config = function()
+        vim.opt.termguicolors = true
+        vim.cmd.colorscheme("celour")
+    end,
 }
 ```
 
-Snacks Explorer dùng chung các nhóm SnacksPicker với danh sách buffer và Git. Đặt `git_status = true` trong tùy chọn picker Explorer nếu muốn hiển thị trạng thái Git. Màu cho diff gốc, GitSigns, mini.diff và Snacks được tạo từ cùng bảng màu. Celour không tự chạy Git hoặc cài plugin.
+</details>
 
-## Chọn cách nạp
+<details>
+<summary><strong>mini.deps</strong></summary>
 
-- Khi phát triển theme, dùng `live.lua` để theo dõi thay đổi.
-- Khi sử dụng hằng ngày, chọn một trình quản lý plugin ở phần Cài đặt. Neovim chỉ đọc module của bảng màu đang chọn. Các bảng từng dùng được Lua giữ trong bộ nhớ đệm.
-- Bản một tệp phù hợp khi muốn giảm số lần đọc đĩa. Tệp chứa mã của cả sáu bảng màu và chỉ tạo bảng màu được chọn khi nạp.
-- Chỉ chọn một cách. Không cần chạy lệnh đóng gói khi khởi động hoặc khi mở dự án.
-
-## Tự cập nhật khi lưu mã nguồn
-
-Dành cho người chỉnh mã nguồn. Thay đường dẫn ví dụ bằng đường dẫn bản sao cục bộ của bạn. Dùng đoạn này thay cho cách cài qua trình quản lý plugin.
+Place this after [`require("mini.deps").setup()`](https://nvim-mini.org/mini.nvim/doc/mini-deps.html). If you split startup into `now` and `later`, put Celour in `now`.
 
 ```lua
-dofile("/path/to/celour/live.lua")
-```
+MiniDeps.add("CerasCTK/celour.nvim", { bang = true })
 
-Chỉ dùng với thư mục mã nguồn bạn tin cậy. Neovim sẽ chạy lại mã Lua khi bạn lưu, kể cả từ trình soạn thảo khác. Live reload giữ nguyên chế độ nền đang dùng. Dùng `:set background=light` để chuyển sáng. Nếu đã chép bản một tệp, bạn có thể giữ nó làm dự phòng vì đường dẫn mã nguồn được ưu tiên.
-
-- Thêm bảng màu bằng cách sao chép `lua/celour/palettes/ocean.lua` sang một module mới, sửa đủ hai bảng `dark` và `light` rồi đăng ký `label` và `module` trong `lua/celour/palettes/init.lua`. Chạy `nvim --clean -n -i NONE --headless -l standalone/build.lua` từ gốc Celour để tạo lại bản một tệp.
-- Sửa ánh xạ trong `lua/celour/init.lua`, `lua/celour/integrations/` hoặc `lua/lualine/themes/celour.lua`. Trình nạp `colors/celour.lua` cũng được theo dõi.
-- Khi chuyển sang theme khác, thao tác lưu không ép Neovim đổi lại Celour. Dùng `:colorscheme celour` để quay lại.
-- Không chỉnh bản tự sinh `standalone/colors/celour.lua` nếu dùng chế độ này. Bản đóng gói không tự tạo lại. Nếu sửa live.lua, nạp lại bằng dofile hoặc khởi động lại Neovim.
-
-## Dùng một tệp, không cần plugin
-
-Chép **standalone/colors/celour.lua** vào **colors/celour.lua** trong thư mục cấu hình Neovim (xem `:echo stdpath('config')`). Tạo thư mục colors nếu chưa có. Tệp colors/celour.lua ở gốc repo chỉ là trình nạp cho bản nhiều tệp.
-
-Trong Neovim chạy `:colorscheme celour`. Để dùng mỗi lần mở, thêm vào cuối init.lua:
-
-```lua
 vim.opt.termguicolors = true
-vim.opt.background = "dark"
 vim.cmd.colorscheme("celour")
 ```
 
-Dùng `:set background=light` hoặc `:set background=dark` để đổi chế độ. Bản này không cần thêm runtimepath, không cần cài trình quản lý plugin. Nếu trước đó đã thêm đường dẫn tới repo Celour, bỏ dòng đó khi chuyển sang bản một tệp.
+</details>
 
-Bản một tệp là bản sao tại thời điểm đóng gói. Sau khi thay đổi mã nguồn, chạy `nvim --clean -n -i NONE --headless -l standalone/build.lua` từ gốc repo Celour rồi chép lại tệp đã tạo. Các mục dưới đây dành cho cách dùng khác.
+<details>
+<summary><strong>One file, no plugin manager</strong></summary>
 
-## Thử từ thư mục gốc của repo
+1. Open [standalone/colors/celour.lua](standalone/colors/celour.lua) on GitHub and click **Download raw file**.
+2. Run `:echo stdpath('config')` in Neovim. Create a `colors` directory there if needed.
+3. Save the downloaded file as `colors/celour.lua` inside that config directory.
+4. Add these lines to `init.lua`.
+
+```lua
+vim.opt.termguicolors = true
+vim.cmd.colorscheme("celour")
+```
+
+The standalone file includes all six palettes, both backgrounds and the plugin integrations. Replace it to update. The much smaller [colors/celour.lua](colors/celour.lua) at the root of this repo is the loader for a full checkout.
+
+</details>
+
+<details>
+<summary><strong>Local checkout</strong></summary>
+
+Clone the repository wherever you keep your projects.
+
+```sh
+git clone https://github.com/CerasCTK/celour.nvim.git
+```
+
+Point Neovim at the repository root. The example assumes you cloned it under `~/src`.
+
+```lua
+vim.opt.runtimepath:prepend(vim.fn.expand("~/src/celour.nvim"))
+vim.opt.termguicolors = true
+vim.cmd.colorscheme("celour")
+```
+
+Restart Neovim to pick up edits, or use [live reload](#live-reload) while you work.
+
+</details>
+
+## Palettes
+
+| Name | `celour_variant` | What to expect |
+| --- | --- | --- |
+| Nhật Hoa · Corona | `corona` | Near-black, silver and champagne gold. The default. |
+| Hải Mộc · Ocean | `ocean` | Deep blue with sea-green strings and mint accents. |
+| Tử Nguyệt · Iris | `iris` | Violet shadows, lavender and orchid pink. |
+| Trầm Mộc · Moss | `moss` | Olive greens, warm amber and a cream light background. |
+| Sơn Trà · Camellia | `camellia` | Rose, peach and muted teal on warm neutrals. |
+| Bắc Đẩu · Polaris | `polaris` | Midnight blue, ice blue and a small touch of copper. |
+
+## Switching themes
+
+Run these commands inside Neovim. They only affect the current session.
+
+| Action | Command |
+| --- | --- |
+| Load Celour | `:colorscheme celour` |
+| Try Ocean | `:let g:celour_variant = 'ocean' \| colorscheme celour` |
+| Switch to light mode | `:set background=light` |
+| Switch to dark mode | `:set background=dark` |
+| Return to Neovim’s default theme | `:colorscheme default` |
+
+Replace `ocean` with any key from the palette table. To browse other installed themes, type `:colorscheme ` and press Tab.
+
+<details>
+<summary><strong>Optional shortcut for switching palettes</strong></summary>
+
+If you switch often, add this to `init.lua`. Then type `:Celour iris`, or use Tab to complete a palette name. Running `:Celour` on its own reloads your current choice.
+
+```lua
+local palettes = { "corona", "ocean", "iris", "moss", "camellia", "polaris" }
+
+vim.api.nvim_create_user_command("Celour", function(opts)
+    if opts.args ~= "" then
+        if not vim.tbl_contains(palettes, opts.args) then
+            error("Unknown Celour palette: " .. opts.args)
+        end
+        vim.g.celour_variant = opts.args
+    end
+    vim.cmd.colorscheme("celour")
+end, {
+    nargs = "?",
+    complete = function(prefix)
+        return vim.tbl_filter(function(name)
+            return vim.startswith(name, prefix)
+        end, palettes)
+    end,
+})
+```
+
+</details>
+
+To keep Ocean light on startup, put these lines where your installation snippet loads Celour. With lazy.nvim, put them inside `config`.
+
+```lua
+vim.g.celour_variant = "ocean"
+vim.opt.background = "light"
+vim.cmd.colorscheme("celour")
+```
+
+An unset or unknown variant falls back to `corona`. If you manage the background elsewhere, leave out the `vim.opt.background` line.
+
+## Settings
+
+Set options **before** loading Celour. If the theme is already active, run `:colorscheme celour` again.
+
+### Floating windows
+
+Glass uses Neovim’s `winblend`. The default is `8`. It lets a little of the editor show through supported LSP, Snacks and Numb windows. Blink completion and documentation stay opaque so the text behind them stays out of the way. Your terminal or GUI handles any actual blur.
+
+```lua
+vim.g.celour_glass = 0 -- disable blending
+```
+
+Values run from `0` to `100`. Higher values let more of the editor show through. Plugins still choose the border shape and window size.
+
+### Optional behavior
+
+I like a thin cursor in Dropbar menus and a bold subject line when writing a commit. If you prefer to manage either yourself, turn off just that part.
+
+```lua
+vim.g.celour_integrations = {
+    dropbar_cursor = false,
+    gitcommit = false,
+}
+```
+
+All switches below default to `true`. They control behavior independently of the highlight groups.
+
+| Switch | What Celour does when enabled |
+| --- | --- |
+| `gitcommit` | Bolds the first 50 display columns of a commit subject. Honors `vim.g.gitcommit_summary_length`. |
+| `bufferline` | Matches slanted separators to the tab strip and carries the active underline across the edges. |
+| `dropbar_cursor` | Uses a thin cursor while a Dropbar menu has focus. |
+| `windows` | Enables window adjustments, including Glass, Numb and Window Picker. |
+| `numb` | Styles the target line and number in floating previews reported by `NumbPeek`. |
+| `window_picker` | Colors the letters and borders for `hint = "floating-big-letter"`. |
+
+Switching to another colorscheme removes Celour’s event handlers and restores the temporary settings it manages. You can try this with `:colorscheme default`.
+
+## Plugin support
+
+Celour defines highlights ahead of time. You can install a supported plugin later without changing your theme configuration.
+
+| Area | Plugins |
+| --- | --- |
+| Completion and messages | blink.cmp, nvim-cmp, Noice, nvim-notify |
+| Navigation and windows | Dropbar, nvim-navic, nvim-treesitter-context, numb.nvim, nvim-window-picker |
+| Files and search | Neo-tree, Snacks, Telescope, Oil, mini.files, mini.pick |
+| Bars and icons | lualine, bufferline.nvim, mini.icons, mini.statusline, mini.tabline |
+| Git and indentation | Gitsigns, statuscol.nvim, mini.diff, Diffview, indent-blankline.nvim, mini.indentscope |
+| Dashboards | Alpha, Snacks, mini.starter |
+
+You can look up the individual groups in the [integration modules](lua/celour/integrations).
+
+- **lualine** picks up [Celour’s theme](lua/lualine/themes/celour.lua) with `options.theme = "auto"`. This also lets it follow you when you switch colorschemes.
+- **Bufferline** keeps your custom highlights. Celour skips the slanted tab adjustments if you supply a highlights table or set `themable = false`.
+- **Gitsigns** uses softer colors for staged changes. A line with both changes and deletions gets a shade between the two. Choose the symbols in Gitsigns.
+- **Tree-sitter Context** sits between the winbar and the editor in brightness. The thin line below the last pinned row marks where scrolling text begins.
+
+### Syntax and semantic tokens
+
+One thing that bothered me was watching half a file change color as soon as the language server started. Celour lets the underlying syntax highlight show through for variables, properties, parameters, operators, strings, comments and decorators.
+
+A `readonly` modifier alone won’t turn a local variable gold. A name Tree-sitter already recognizes as a constant keeps its color. Enum members and macros still get the accent. The exact result depends on the language server and the parser. Run `:Inspect` over a token to see what Neovim received.
+
+## Troubleshooting
+
+**Neovim can’t find Celour.** Run the following command to see which copies Neovim can load.
+
+```vim
+:lua print(vim.inspect(vim.api.nvim_get_runtime_file("colors/celour.lua", true)))
+```
+
+An empty list means Celour is missing from your runtime path. If you see both a standalone copy and a plugin checkout, keep one installation. An old standalone file can hide a newer plugin version.
+
+**The wrong palette loads.** Check `:echo g:colors_name`, `:echo get(g:, 'celour_variant', 'corona')` and `:verbose set background?`. Use the lowercase key from the table above. A later colorscheme command can override your choice.
+
+**One highlight looks wrong.** Start with `:Inspect` on the text, then check the group with a command such as `:verbose highlight WinBar`. For terminal colors, check `:set termguicolors?` and make sure your terminal supports true color.
+
+## Development
+
+To try the checkout in isolation, run this from the repository root.
 
 ```sh
 nvim --clean -n -i NONE --cmd "set runtimepath^=." --cmd "set termguicolors background=dark" --cmd "colorscheme celour" lua/celour/init.lua
 ```
 
+### Live reload
 
+While editing Celour, use this in place of your regular installation snippet. Point it at a checkout you trust. Saving Lua files there can execute code in your running Neovim session.
 
-Với lualine, giữ `options.theme = "auto"` để plugin chọn màu theo colorscheme hiện tại. Nếu tự viết hàm chọn theme, chỉ trả về màu Celour khi `vim.g.colors_name == "celour"`. Terminal tích hợp nhận bảng ANSI khi tạo phiên mới. Theme không chỉnh phông, độ sáng hay thiết lập terminal ngoài.
+```lua
+vim.opt.termguicolors = true
+dofile(vim.fn.expand("~/src/celour.nvim/live.lua"))
+```
 
-## Cấu trúc dự án
+[The watcher](live.lua) reloads Celour only while it’s active. If you switch themes, saving a file won’t switch you back. Run `:lua require("celour.live").stop()` to stop watching for this session. Remove the `dofile` line to disable it on startup.
 
-| Đường dẫn | Nội dung |
-| --- | --- |
-| `colors/celour.lua` | Điểm vào của Neovim |
-| `lua/celour/palettes/` | Mỗi bảng màu có một module. `init.lua` đăng ký tên và module. |
-| `lua/celour/highlights/` | Giao diện Neovim, cú pháp, Tree-sitter, LSP, Git và chẩn đoán |
-| `lua/celour/integrations/` | Màu theo plugin. Thêm module và đăng ký trong `init.lua`. |
-| `lua/celour/runtime/` | Hiệu ứng tạm thời. Đăng ký dọn dẹp bằng `state:on_stop()`. |
-| `lua/lualine/themes/celour.lua` | Theme do lualine tự tìm |
-| `standalone/build.lua` | Tạo bản một tệp và cập nhật dữ liệu preview |
+### Edit a palette
 
-## Phạm vi hỗ trợ
+Use [ocean.lua](lua/celour/palettes/ocean.lua) as a template and register the new module in [palettes/init.lua](lua/celour/palettes/init.lua). Each mode has its own Git colors.
 
-Noice và nvim-notify có nhóm màu cho dòng lệnh, thông báo và tiến trình LSP. NUI dùng nhóm màu gốc của cửa sổ nổi. Friendly-snippets hiển thị qua Blink. Plenary, nvim-autopairs và nvim-treesitter-textobjects không cần theme riêng. Celour không gọi `setup()` của plugin. Khi dùng mini.icons, biểu tượng nhận bảng màu Celour. Nếu chuyển sang nvim-web-devicons, plugin đó tự quản lý màu biểu tượng.
+Shared editor groups live in [highlights](lua/celour/highlights). Plugin colors live in [integrations](lua/celour/integrations). Code that changes temporary editor settings belongs in [runtime](lua/celour/runtime) and registers cleanup through `state:on_stop()`.
 
-Kiểm tra trong Neovim sạch từ thư mục gốc, thay `PACK` bằng thư mục chứa các plugin đã cài.
+### Build and test
+
+Run these commands from the repository root to rebuild the [standalone file](standalone/colors/celour.lua) and run the core tests.
 
 ```sh
+nvim --clean -n -i NONE --headless -l standalone/build.lua
 nvim --clean -n -i NONE --headless -l tests/check.lua
 nvim --clean -n -i NONE --headless -l tests/session.lua standalone
 nvim --clean -n -i NONE --headless -l tests/semantic.lua
 nvim --clean -n -i NONE --headless -l tests/semantic.lua standalone
+```
+
+The [palette checks](tests/check.lua) cover both backgrounds for all six variants. They check sampled syntax colors against the editor background at 7:1 and selected UI combinations at 4.5:1. The semantic tests check how token overlays affect the colors and font styles Neovim actually draws.
+
+<details>
+<summary><strong>Run the plugin integration tests</strong></summary>
+
+Replace `PACK` with the directory containing your plugin checkouts. [tests/plugins.lua](tests/plugins.lua) lists the folders it uses. The remaining tests can run separately with just the plugins named in each command.
+
+```sh
 nvim --clean -n -i NONE --headless -l tests/plugins.lua PACK
-nvim --clean -n -i NONE --headless -l tests/numb.lua PACK/numb.nvim
-nvim --clean -n -i NONE --headless -l tests/numb.lua PACK/numb.nvim standalone
 nvim --clean -n -i NONE --headless -l tests/gutter.lua PACK
 nvim --clean -n -i NONE --headless -l tests/gutter.lua PACK standalone
+nvim --clean -n -i NONE --headless -l tests/numb.lua PACK/numb.nvim
+nvim --clean -n -i NONE --headless -l tests/numb.lua PACK/numb.nvim standalone
 nvim --clean -n -i NONE --headless -l tests/bufferline.lua PACK/bufferline.nvim PACK/mini.icons
 ```
 
-Xem `lua/celour/integrations/` để biết các nhóm highlight được khai báo.
+</details>
 
-- Tree-sitter, context, UndoTree, Oil, Neo-tree, nvim-tree, Telescope, Snacks, mini.files/pick, Flash, Leap, hlslens, Spectre, grug-far, bookmarks, Quickfix, bqf, quicker, Trouble
-- LSP, semantic tokens, diagnostics, Mason, completion gốc, blink.cmp, nvim-cmp, snippet, LuaSnip. Giữ nguyên màu mẫu do plugin chọn màu cung cấp
-- diff gốc, GitSigns, mini.diff, Diffview, terminal, Overseer, Neotest, DAP, dap-ui, virtual text, render-markdown, TeX/VimTeX
-- gutter, IBL, mini.indentscope, TODO, illuminate, notify, Snacks, bufferline, lualine, mini.statusline/tabline/icons, which-key, Noice, Alpha, dashboard, mini.starter
-- MatchParen, chọn vùng, Neogen, Flash, Leap, Hop
+## Reporting a problem
 
-Các plugin chỉ thay đổi hành vi như textobjects, mini.deps, persistence, neoscroll, mini.animate, none-ls hay tự đóng ngoặc dùng giao diện gốc khi có. Theme không điều khiển trình duyệt, PDF, biểu tượng tự tô màu hoặc plugin ghi đè highlight. Dùng `:Inspect` và `:verbose highlight TênNhóm` khi cần kiểm tra. Chưa thử trực tiếp từng plugin.
-
-## Độ dễ đọc
-
-Tham chiếu [W3C](https://www.w3.org/WAI/WCAG21/Understanding/contrast-enhanced) cho tương phản sRGB. Mục tiêu 7:1 cho chữ chính và comment trên nền chính, 4.5:1 cho các mẫu chữ còn lại trong bài kiểm tra. Không phải chứng nhận WCAG hay cam kết y khoa. [Nghiên cứu đọc nhanh](https://pubmed.ncbi.nlm.nih.gov/28166901/) cho thấy nền sáng có lợi trong tác vụ này. [AOA](https://www.aoa.org/healthy-eyes/eye-and-vision-conditions/computer-vision-syndrome) khuyên giảm phản chiếu, nghỉ mắt và bố trí màn hình phù hợp.
-
-Từ thư mục Celour chạy `nvim --clean -n -i NONE --headless -l tests/check.lua` để kiểm tra các nhóm mẫu và chuyển dark → light → dark.
+If you report a color issue, include the palette, background, Neovim version and a small code sample. A screenshot and the output of `:Inspect` on the affected token help me reproduce it.
