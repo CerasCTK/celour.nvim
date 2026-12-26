@@ -2,6 +2,8 @@
 local profiles = {
     corona = { label = "Nhật Hoa", module = "celour.corona" },
     ocean = { label = "Hải Mộc", module = "celour.ocean" },
+    iris = { label = "Tử Nguyệt", module = "celour.iris" },
+    moss = { label = "Trầm Mộc", module = "celour.moss" },
 }
 
 local M = { profiles = profiles }
