@@ -18,14 +18,21 @@ end
 function M.palette()
     local mode, key = vim.o.background, vim.g.celour_variant
     local c = vim.tbl_extend("force", {}, palettes.get(mode, key))
+    local accents = vim.g.celour_ui_accent
+    local choice = type(accents) == "table" and accents[key or "corona"]
+    local color = type(choice) == "table" and choice[mode] or choice
+    if type(color) == "string" and color:match("^#%x%x%x%x%x%x$") then
+        c.ui_accent = color
+        c.cursor_number = color
+    end
     local git = c.git
     c.gutter = M.gutter(c, git)
     c.icon_roles = palettes.icon_roles(key)
     c.git_deleted = git.deleted
     c.context_number = mix(c.muted, c.panel, 0.12)
     c.completion = mix(c.panel, c.menu, 0.15)
-    c.float = mix(c.panel, c.func, 0.045)
-    c.rim = mix(c.border, c.func, 0.32)
+    c.float = c.bg
+    c.rim = mix(c.border, c.ui_accent, 0.36)
     c.focus = mix(c.panel, c.menu, 0.12)
     c.drop_hover = mix(c.panel, c.menu, 0.17)
     c.add = mix(c.bg, git.added, 0.11)
@@ -45,8 +52,12 @@ function M.load(lualine_loader)
     local state = runtime.start(lualine_loader)
     vim.cmd("highlight clear")
     vim.g.colors_name = "celour"
+    local transparent = vim.g.celour_transparent == true
     local set_hl = vim.api.nvim_set_hl
     local function paint(names, fg, bg, style, special)
+        if transparent and (bg == "bg" or bg == "float") then
+            bg = nil
+        end
         local spec = { fg = p[fg], bg = p[bg], sp = p[special] }
         for flag in (style or ""):gmatch("%S+") do
             spec[flag] = true

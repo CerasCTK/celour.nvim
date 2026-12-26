@@ -135,15 +135,33 @@ An unset or unknown variant falls back to `corona`. If you manage the background
 
 Set options **before** loading Celour. If the theme is already active, run `:colorscheme celour` again.
 
-### Floating windows
+### Interface colors
 
-Glass uses Neovim’s `winblend`. The default is `8`. It lets a little of the editor show through supported LSP, Snacks and Numb windows. Blink completion and documentation stay opaque so the text behind them stays out of the way. Your terminal or GUI handles any actual blur.
+The dashboard, popup titles, active tab underline and completion matches follow each palette’s UI accent. You can override it in your Neovim config without changing the colors of constants or Git changes.
 
 ```lua
-vim.g.celour_glass = 0 -- disable blending
+vim.g.celour_ui_accent = {
+    ocean = { dark = "#87D7F6", light = "#005980" },
+    camellia = { dark = "#FFADB8" },
+}
 ```
 
-Values run from `0` to `100`. Higher values let more of the editor show through. Plugins still choose the border shape and window size.
+Use a palette key and a six-digit hex color. Leave out a background or palette to keep the default. A single string such as `ocean = "#3988A0"` applies to both backgrounds.
+
+### Floating windows
+
+Glass is on by default. Celour uses the editor background inside floating windows and applies a small amount of blending to Blink, LSP, Telescope, NUI, Noice and other supported popups. The border shape comes from Neovim or the plugin that opens the window.
+
+```lua
+vim.g.celour_glass = 8
+vim.g.celour_transparent = false
+```
+
+- Set `celour_glass` to `0` to leave each window’s `winblend` alone. Values from `1` to `100` let progressively more of the text underneath show through. Try `12` for a slightly stronger effect.
+- Set `celour_transparent` to `true` to leave the editor and standard float backgrounds unset. This lets your terminal background show through. Selections, menus with a selected row and other highlighted areas keep their own colors.
+- For a soft blur behind the terminal, enable it in your terminal or compositor. Neovim blends cells and cannot blur the text behind an individual popup.
+
+Run `:Celour` to apply a change. Switching away restores the window options Celour changed. Animated notifications keep their own fade behavior.
 
 ### Optional behavior
 
@@ -160,6 +178,7 @@ All switches below default to `true`. They control behavior independently of the
 
 | Switch | What Celour does when enabled |
 | --- | --- |
+| `null_macro` | Uses the active C or C++ Tree-sitter parser to color `NULL` as a macro before the language server starts. |
 | `gitcommit` | Bolds the first 50 display columns of a commit subject. Honors `vim.g.gitcommit_summary_length`. |
 | `bufferline` | Matches slanted separators to the tab strip and carries the active underline across the edges. |
 | `dropbar_cursor` | Uses a thin cursor while a Dropbar menu has focus. |
@@ -230,7 +249,7 @@ dofile(vim.fn.expand("~/src/celour.nvim/live.lua"))
 
 ### Edit a palette
 
-Use [ocean.lua](lua/celour/palettes/ocean.lua) as a template and register the new module in [palettes/init.lua](lua/celour/palettes/init.lua). Each mode has its own Git colors.
+Use [ocean.lua](lua/celour/palettes/ocean.lua) as a template and register the new module in [palettes/init.lua](lua/celour/palettes/init.lua). Each mode has its own Git colors. Use `ui_accent` for dashboard headers, tabs, prompts and popup titles. The separate `accent` color is for constants in code.
 
 Shared editor groups live in [highlights](lua/celour/highlights). Plugin colors live in [integrations](lua/celour/integrations). Code that changes temporary editor settings belongs in [runtime](lua/celour/runtime) and registers cleanup through `state:on_stop()`.
 
@@ -248,6 +267,8 @@ nvim --clean -n -i NONE --headless -l tests/semantic.lua
 nvim --clean -n -i NONE --headless -l tests/semantic.lua standalone
 ```
 
+To test C++ highlighting before clangd starts, run `nvim --clean -n -i NONE --headless -l tests/cpp.lua SITE`. Replace `SITE` with the directory that contains `parser/` and `queries/` for C and C++. Append `standalone` to test the single-file build.
+
 The [palette checks](tests/check.lua) cover both backgrounds for all six variants. They check sampled syntax colors against the editor background at 7:1 and selected UI combinations at 4.5:1. The semantic tests check how token overlays affect the colors and font styles Neovim actually draws.
 
 <details>
@@ -257,6 +278,8 @@ Replace `PACK` with the directory containing your plugin checkouts. [tests/plugi
 
 ```sh
 nvim --clean -n -i NONE --headless -l tests/plugins.lua PACK
+nvim --clean -n -i NONE --headless -l tests/windows.lua PACK
+nvim --clean -n -i NONE --headless -l tests/windows.lua PACK standalone
 nvim --clean -n -i NONE --headless -l tests/gutter.lua PACK
 nvim --clean -n -i NONE --headless -l tests/gutter.lua PACK standalone
 nvim --clean -n -i NONE --headless -l tests/numb.lua PACK/numb.nvim

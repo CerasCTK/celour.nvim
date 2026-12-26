@@ -19,7 +19,7 @@ return function(state, _, p)
             return
         end
         local fill, normal = p.tab_strip, p.raised
-        local selected, accent = p.active_tab, p.accent
+        local selected, accent = p.active_tab, p.ui_accent
         for name, spec in pairs(cfg.highlights) do
             local edge = name:match("^separator") or name:match("^tab_separator")
             local strip = name == "fill"

@@ -47,7 +47,7 @@ local function check_completion(p)
     local selected = hl("BlinkCmpMenuSelection")
     assert(selected.bg and selected.bg ~= menu.bg and not selected.fg)
     local match = hl("BlinkCmpLabelMatch")
-    assert(match.bold and match.fg == tonumber(p.accent:sub(2), 16))
+    assert(match.bold and match.fg == tonumber(p.ui_accent:sub(2), 16))
     for name in
         ("BlinkCmpLabel BlinkCmpLabelMatch BlinkCmpLabelDescription BlinkCmpLabelDetail BlinkCmpSource BlinkCmpLabelDeprecated BlinkCmpKindFunction BlinkCmpKindEnumMember BlinkCmpKindNumber BlinkCmpKindKeyword BlinkCmpKindClass BlinkCmpKindText BlinkCmpSignatureHelpActiveParameter CmpItemAbbrMatch CmpItemAbbrMatchFuzzy PmenuMatch"):gmatch(
             "%S+"
@@ -134,7 +134,7 @@ local function check_windows()
     for _, name in ipairs({ "BlinkCmpMenu", "BlinkCmpDoc", "BlinkCmpSignatureHelp" }) do
         assert(hl(name).bg == hl("Normal").bg and hl(name .. "Border").bg == hl("Normal").bg)
     end
-    assert(hl("NormalFloat").bg ~= doc.bg)
+    assert(hl("NormalFloat").bg == doc.bg and hl("FloatBorder").bg == doc.bg)
     assert(current.bg and not current.fg and current.bg ~= panel.bg)
     for name in
         ("BlinkCmpDocBorder BlinkCmpSignatureHelpBorder FloatBorder SnacksPickerPreviewBorder SnacksPickerListBorder BlinkCmpMenuBorder"):gmatch(
@@ -212,6 +212,14 @@ local function check(key, mode)
     assert(hl("GitSignsUntracked").fg == hl("NeoTreeGitUntracked").fg)
     assert(hl("GitSignsDelete").fg == hl("DiffDelete").fg)
     assert(hl("DiagnosticError").fg == tonumber(p.error:sub(2), 16))
+    local ui = tonumber(p.ui_accent:sub(2), 16)
+    for group in ("AlphaHeader SnacksDashboardHeader MiniStarterHeader DashboardHeader"):gmatch("%S+") do
+        local h = hl(group)
+        assert(h.bold and h.fg == ui and not h.bg, group)
+        contrast(h.fg, hl("Normal").bg, 7, group)
+    end
+    assert(hl("CelourBufferActive").sp == ui)
+    assert(hl("FloatTitle").fg == ui and hl("NeoTreeRootName").fg == ui)
     check_completion(p)
     check_windows()
     check_typography(p)
@@ -268,7 +276,7 @@ local function check(key, mode)
         assert(hl("CursorLine").bg ~= normal.bg and hl("Visual").bg ~= hl("CursorLine").bg)
         assert(hl("Number").fg ~= hl("Constant").fg)
     end
-    assert(hl("CurSearch").bg == tonumber(p.accent:sub(2), 16))
+    assert(hl("CurSearch").bg == tonumber(p.ui_accent:sub(2), 16))
     local lowest = 21
     for role, groups in pairs(roles) do
         for name in groups:gmatch("%S+") do

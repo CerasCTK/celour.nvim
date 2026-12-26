@@ -67,7 +67,7 @@ factories["celour.highlights.editor"] = function()
         link("Normal", "NormalNC SignColumn")
         paint("NormalFloat", "fg", "float")
         paint("FloatBorder", "rim", "float")
-        paint("FloatTitle", "accent", "float", "bold")
+        paint("FloatTitle", "ui_accent", "float", "bold")
         paint("FloatFooter", "subtle", "float")
         paint("Pmenu", "fg", "panel")
         paint("Cursor lCursor TermCursor", "bg", "bright")
@@ -83,7 +83,7 @@ factories["celour.highlights.editor"] = function()
         paint("WinBarNC", "muted", "cursor_line")
 
         -- Statusline
-        paint("StatusModeNormal", "bg", "accent", "bold")
+        paint("StatusModeNormal", "bg", "ui_accent", "bold")
         paint("StatusModeInsert", "bg", "hint", "bold")
         paint("StatusModeVisual", "bg", "keyword", "bold")
         paint("StatusModeReplace", "bg", "error", "bold")
@@ -92,7 +92,7 @@ factories["celour.highlights.editor"] = function()
 
         paint("StatusFile", "bright", "statusline", "bold")
         paint("StatusPath", "muted", "statusline")
-        paint("StatusModified", "accent", "statusline", "bold")
+        paint("StatusModified", "ui_accent", "statusline", "bold")
         paint("StatusInfo", "subtle", "statusline")
         paint("StatusPosition", "bright", "raised", "bold")
 
@@ -105,15 +105,15 @@ factories["celour.highlights.editor"] = function()
         paint("TabLineSel", "bright", "bg", "bold")
         paint("TabLineVisible", "fg", "panel")
         paint("TabLineSeparator", "guide", "panel")
-        paint("TabLineAccent", "accent", "panel")
-        paint("TabLineAccentSel", "accent", "bg")
+        paint("TabLineAccent", "ui_accent", "panel")
+        paint("TabLineAccentSel", "ui_accent", "bg")
         paint("Visual VisualNOS QuickFixLine", "bright", "selection")
         paint("Search Substitute", "bg", "emphasis")
-        paint("CurSearch IncSearch", "bg", "accent", "bold")
+        paint("CurSearch IncSearch", "bg", "ui_accent", "bold")
         paint("PmenuSel WildMenu", "bg", "menu", "bold")
         paint("PmenuSbar", nil, "raised")
         paint("PmenuThumb", nil, "border")
-        paint("PmenuMatch", "accent", nil, "bold")
+        paint("PmenuMatch", "ui_accent", nil, "bold")
         paint("PmenuMatchSel", "bg", "menu", "bold")
         link("Pmenu", "PmenuKind PmenuExtra")
         link("PmenuSel", "PmenuKindSel PmenuExtraSel")
@@ -246,14 +246,21 @@ factories["celour"] = function()
     function M.palette()
         local mode, key = vim.o.background, vim.g.celour_variant
         local c = vim.tbl_extend("force", {}, palettes.get(mode, key))
+        local accents = vim.g.celour_ui_accent
+        local choice = type(accents) == "table" and accents[key or "corona"]
+        local color = type(choice) == "table" and choice[mode] or choice
+        if type(color) == "string" and color:match("^#%x%x%x%x%x%x$") then
+            c.ui_accent = color
+            c.cursor_number = color
+        end
         local git = c.git
         c.gutter = M.gutter(c, git)
         c.icon_roles = palettes.icon_roles(key)
         c.git_deleted = git.deleted
         c.context_number = mix(c.muted, c.panel, 0.12)
         c.completion = mix(c.panel, c.menu, 0.15)
-        c.float = mix(c.panel, c.func, 0.045)
-        c.rim = mix(c.border, c.func, 0.32)
+        c.float = c.bg
+        c.rim = mix(c.border, c.ui_accent, 0.36)
         c.focus = mix(c.panel, c.menu, 0.12)
         c.drop_hover = mix(c.panel, c.menu, 0.17)
         c.add = mix(c.bg, git.added, 0.11)
@@ -273,8 +280,12 @@ factories["celour"] = function()
         local state = runtime.start(lualine_loader)
         vim.cmd("highlight clear")
         vim.g.colors_name = "celour"
+        local transparent = vim.g.celour_transparent == true
         local set_hl = vim.api.nvim_set_hl
         local function paint(names, fg, bg, style, special)
+            if transparent and (bg == "bg" or bg == "float") then
+                bg = nil
+            end
             local spec = { fg = p[fg], bg = p[bg], sp = p[special] }
             for flag in (style or ""):gmatch("%S+") do
                 spec[flag] = true
@@ -315,7 +326,7 @@ factories["celour.integrations.blink"] = function()
         link("PmenuThumb", "BlinkCmpScrollBarThumb")
         link("CursorLine", "BlinkCmpDocCursorLine")
         paint("BlinkCmpDocSeparator", "rim")
-        paint("BlinkCmpSignatureHelpActiveParameter", "accent", "completion", "bold")
+        paint("BlinkCmpSignatureHelpActiveParameter", "ui_accent", "completion", "bold")
         -- Cover the standard completion kinds without loading the LSP client.
         for target, kinds in pairs({
             Function = "Function Method",
@@ -339,7 +350,7 @@ factories["celour.integrations.bufferline"] = function()
     return function(paint, link, p)
         vim.api.nvim_set_hl(0, "CelourBufferStrip", { bg = p.tab_strip })
         vim.api.nvim_set_hl(0, "CelourBufferTab", { bg = p.raised })
-        vim.api.nvim_set_hl(0, "CelourBufferActive", { bg = p.active_tab, sp = p.accent })
+        vim.api.nvim_set_hl(0, "CelourBufferActive", { bg = p.active_tab, sp = p.ui_accent })
     end
 end
 
@@ -350,15 +361,15 @@ factories["celour.integrations.dropbar"] = function()
         link("FloatBorder", "DropBarMenuFloatBorder")
         link("PmenuSbar", "DropBarMenuSbar")
         link("PmenuThumb", "DropBarMenuThumb")
-        paint("DropBarMenuCurrentContext", "accent", "raised", "bold")
+        paint("DropBarMenuCurrentContext", "ui_accent", "raised", "bold")
         paint("DropBarMenuHoverEntry", "bright", "drop_hover", "bold")
         paint("DropBarMenuHoverIcon DropBarMenuHoverSymbol", "bright", nil, "bold")
         paint("DropBarIconUIIndicator DropBarIconUISeparatorMenu", "subtle")
         paint("DropBarIconUISeparator DropBarIconUISeparatorNC", "muted")
         paint("DropBarCurrentContext DropBarCurrentContextName", "bright", "focus", "bold")
-        paint("DropBarCurrentContextIcon DropBarHover", "accent", "focus", "bold")
+        paint("DropBarCurrentContextIcon DropBarHover", "ui_accent", "focus", "bold")
         paint("DropBarPreview", nil, "focus")
-        paint("DropBarFzfMatch DropBarIconUIPickPivot", "accent", nil, "bold")
+        paint("DropBarFzfMatch DropBarIconUIPickPivot", "ui_accent", nil, "bold")
         link("Constant", "DropBarIconKindEnumMember")
         vim.api.nvim_set_hl(0, "CelourDropbarCursor", { bg = p.drop_hover, blend = 100 })
     end
@@ -368,7 +379,7 @@ factories["celour.integrations.extras"] = function()
     return function(paint, link)
         link(
             "NormalFloat",
-            "TelescopeNormal TelescopePromptNormal LazyNormal MasonNormal TroubleNormal WhichKeyNormal MiniPickNormal"
+            "TelescopeNormal TelescopePromptNormal TelescopePreviewNormal TelescopeResultsNormal LazyNormal MasonNormal TroubleNormal WhichKeyNormal MiniPickNormal"
         )
         link(
             "FloatBorder",
@@ -426,11 +437,12 @@ factories["celour.integrations.extras"] = function()
         link("TabLineSel", "MiniTablineCurrent")
         link("StatusLine", "MiniStatuslineFileinfo MiniStatuslineDevinfo MiniStatuslineFilename")
         link("CurSearch", "MiniStatuslineModeNormal MiniStatuslineModeInsert MiniStatuslineModeVisual")
-        link("Title", "DashboardHeader MiniStarterHeader LazyH1 MasonHeader")
+        link("AlphaHeader", "DashboardHeader MiniStarterHeader")
+        link("Title", "LazyH1 MasonHeader")
         link("Comment", "DashboardFooter MiniStarterFooter")
         link("Special", "DashboardCenter DashboardShortCut MiniStarterItem")
         link("Function", "DashboardIcon MiniStarterItemPrefix LazyButtonActive MasonHighlight")
-        paint("AlphaHeader", "accent", nil, "bold")
+        paint("AlphaHeader", "ui_accent", nil, "bold")
         paint("AlphaIcon", "folder")
         paint("AlphaButtons", "fg")
         paint("AlphaShortcut", "bright", nil, "bold")
@@ -559,7 +571,7 @@ factories["celour.integrations.neo_tree"] = function()
         link("CelourGitIgnored", "NeoTreeGitIgnored")
         paint("NeoTreeCursorLine", nil, "focus")
         paint("NeoTreeSelected NeoTreePreview", "bright", "selection", "bold")
-        paint("NeoTreeRootName NeoTreeFilterTerm", "accent", nil, "bold")
+        paint("NeoTreeRootName NeoTreeFilterTerm", "ui_accent", nil, "bold")
         paint("NeoTreeFileName NeoTreeFileIcon", "fg")
         paint("NeoTreeFileNameOpened NeoTreeFileStatsHeader", "bright", nil, "bold")
         paint("NeoTreeExpander NeoTreeBufferNumber NeoTreeDotfile NeoTreeSymbolicLinkTarget", "subtle")
@@ -567,7 +579,7 @@ factories["celour.integrations.neo_tree"] = function()
         paint("NeoTreeHiddenByName NeoTreeIgnored NeoTreeWindowsHidden", "muted")
         paint("NeoTreeIndentMarker NeoTreeWinSeparator NeoTreeVertSplit", "border")
         paint("NeoTreeEndOfBuffer", "panel", "panel")
-        paint("NeoTreeTitleBar NeoTreeTabActive", "accent", "panel", "bold")
+        paint("NeoTreeTitleBar NeoTreeTabActive", "ui_accent", "panel", "bold")
         paint("NeoTreeTabInactive", "muted", "panel")
         paint("NeoTreeTabSeparatorActive NeoTreeTabSeparatorInactive", "border", "panel")
         link("Added", "NeoTreeGitAdded")
@@ -584,7 +596,7 @@ factories["celour.integrations.noice"] = function()
             "NoicePopupBorder NoiceSplitBorder NoiceConfirmBorder NoicePopupmenuBorder NoiceCmdlinePopupBorder"
         )
         link("FloatTitle", "NoiceCmdlinePopupTitle")
-        link("Constant", "NoiceCmdlineIcon NoiceCmdlineIconSearch NoiceCmdlinePopupBorderSearch NoiceLspProgressSpinner")
+        link("PmenuMatch", "NoiceCmdlineIcon NoiceCmdlineIconSearch NoiceCmdlinePopupBorderSearch NoiceLspProgressSpinner")
         link("Title", "NoiceCmdlinePrompt NoiceFormatTitle NoiceLspProgressClient")
         paint("NoiceLspProgressTitle NoiceFormatKind NoiceFormatEvent", "subtle")
         link("Pmenu", "NoicePopupmenu")
@@ -659,7 +671,7 @@ factories["celour.integrations.snacks"] = function()
         for _, part in ipairs({ "", "Box", "Input", "List", "Preview" }) do
             local group = "SnacksPicker" .. part
             link(part == "Preview" and "FloatBorder" or "SnacksPickerPanelBorder", group .. "Border")
-            paint(group .. "Title", "accent", nil, "bold")
+            paint(group .. "Title", "ui_accent", nil, "bold")
             paint(group .. "Footer", "subtle")
             paint(group .. "CursorLine", nil, "focus")
         end
@@ -672,7 +684,7 @@ factories["celour.integrations.snacks"] = function()
         )
         paint(
             "SnacksPickerSelected SnacksPickerPrompt SnacksPickerInputSearch SnacksPickerGitBranchCurrent",
-            "accent",
+            "ui_accent",
             nil,
             "bold"
         )
@@ -692,7 +704,7 @@ factories["celour.integrations.snacks"] = function()
         link("Removed", "SnacksPickerGitStatusDeleted")
         link("Changed", "SnacksPickerGitStatusModified")
         link("Normal", "SnacksDashboardNormal")
-        paint("SnacksDashboardHeader", "accent", nil, "bold")
+        paint("SnacksDashboardHeader", "ui_accent", nil, "bold")
         paint("SnacksDashboardIcon", "folder")
         paint("SnacksDashboardDesc", "fg")
         paint("SnacksDashboardKey", "bright", nil, "bold")
@@ -721,10 +733,10 @@ end
 
 factories["celour.integrations.window_picker"] = function()
     return function(paint, link)
-        paint("WindowPickerStatusLine WindowPickerWinBar", "bg", "accent", "bold")
+        paint("WindowPickerStatusLine WindowPickerWinBar", "bg", "ui_accent", "bold")
         paint("WindowPickerStatusLineNC WindowPickerWinBarNC", "bright", "selection", "bold")
-        paint("CelourPickerLetter", "accent", "float", "bold")
-        paint("CelourPickerBorder", "accent", "float")
+        paint("CelourPickerLetter", "ui_accent", "float", "bold")
+        paint("CelourPickerBorder", "ui_accent", "float")
     end
 end
 
@@ -753,7 +765,8 @@ factories["celour.palettes.camellia"] = function()
             emphasis = "#F0DCD6",
             bright = "#FFEDE1",
             accent = "#F5D28D",
-            cursor_number = "#F5D28D",
+            ui_accent = "#FFA4AF",
+            cursor_number = "#FFA4AF",
 
             -- Syntax
             keyword = "#EF9B9E",
@@ -809,7 +822,8 @@ factories["celour.palettes.camellia"] = function()
             emphasis = "#342021",
             bright = "#2B1518",
             accent = "#6D410A",
-            cursor_number = "#6D410A",
+            ui_accent = "#912B43",
+            cursor_number = "#912B43",
 
             -- Syntax
             keyword = "#8B273E",
@@ -871,6 +885,7 @@ factories["celour.palettes.corona"] = function()
             emphasis = "#E5E5E5",
             bright = "#F2F2F2",
             accent = "#E6C377",
+            ui_accent = "#E6C377",
             cursor_number = "#E6C377",
 
             -- Syntax
@@ -926,6 +941,7 @@ factories["celour.palettes.corona"] = function()
             emphasis = "#242320",
             bright = "#191815",
             accent = "#714600",
+            ui_accent = "#714600",
             cursor_number = "#714600",
 
             -- Syntax
@@ -1077,7 +1093,8 @@ factories["celour.palettes.iris"] = function()
             emphasis = "#E8E0F5",
             bright = "#F4EDFF",
             accent = "#F0ADDC",
-            cursor_number = "#F0ADDC",
+            ui_accent = "#C9A6FF",
+            cursor_number = "#C9A6FF",
 
             -- Syntax
             keyword = "#BCA0F5",
@@ -1133,7 +1150,8 @@ factories["celour.palettes.iris"] = function()
             emphasis = "#281C36",
             bright = "#21162C",
             accent = "#81305E",
-            cursor_number = "#81305E",
+            ui_accent = "#622F91",
+            cursor_number = "#622F91",
 
             -- Syntax
             keyword = "#663C8D",
@@ -1195,7 +1213,8 @@ factories["celour.palettes.moss"] = function()
             emphasis = "#ECE1BC",
             bright = "#F5EDD5",
             accent = "#F3C77C",
-            cursor_number = "#F3C77C",
+            ui_accent = "#B9D77B",
+            cursor_number = "#B9D77B",
 
             -- Syntax
             keyword = "#B4D675",
@@ -1251,7 +1270,8 @@ factories["celour.palettes.moss"] = function()
             emphasis = "#2C2C1A",
             bright = "#1D2114",
             accent = "#734004",
-            cursor_number = "#734004",
+            ui_accent = "#395516",
+            cursor_number = "#395516",
 
             -- Syntax
             keyword = "#35500E",
@@ -1313,7 +1333,8 @@ factories["celour.palettes.ocean"] = function()
             emphasis = "#DCE5E8",
             bright = "#E3ECEF",
             accent = "#99D5A4",
-            cursor_number = "#99D5A4",
+            ui_accent = "#75CBF2",
+            cursor_number = "#75CBF2",
 
             -- Syntax
             keyword = "#95BFE0",
@@ -1369,7 +1390,8 @@ factories["celour.palettes.ocean"] = function()
             emphasis = "#172E39",
             bright = "#11262D",
             accent = "#095637",
-            cursor_number = "#095637",
+            ui_accent = "#075379",
+            cursor_number = "#075379",
 
             -- Syntax
             keyword = "#24506C",
@@ -1431,7 +1453,8 @@ factories["celour.palettes.polaris"] = function()
             emphasis = "#DAE6F0",
             bright = "#F1F6FB",
             accent = "#FFC39A",
-            cursor_number = "#FFC39A",
+            ui_accent = "#88DFEB",
+            cursor_number = "#88DFEB",
 
             -- Syntax
             keyword = "#A3AFF8",
@@ -1487,7 +1510,8 @@ factories["celour.palettes.polaris"] = function()
             emphasis = "#182943",
             bright = "#101E35",
             accent = "#7D3919",
-            cursor_number = "#7D3919",
+            ui_accent = "#075969",
+            cursor_number = "#075969",
 
             -- Syntax
             keyword = "#3A4186",
@@ -1546,7 +1570,7 @@ factories["celour.runtime.bufferline"] = function()
                 return
             end
             local fill, normal = p.tab_strip, p.raised
-            local selected, accent = p.active_tab, p.accent
+            local selected, accent = p.active_tab, p.ui_accent
             for name, spec in pairs(cfg.highlights) do
                 local edge = name:match("^separator") or name:match("^tab_separator")
                 local strip = name == "fill"
@@ -1846,7 +1870,7 @@ factories["celour.runtime"] = function()
                 end
             end
         end)
-        for _, name in ipairs({ "gitcommit", "windows", "dropbar_cursor", "bufferline" }) do
+        for _, name in ipairs({ "gitcommit", "windows", "dropbar_cursor", "bufferline", "null_macro" }) do
             if opts[name] ~= false then
                 require("celour.runtime." .. name)(state, opts, p)
             end
@@ -1854,6 +1878,50 @@ factories["celour.runtime"] = function()
     end
 
     return M
+end
+
+factories["celour.runtime.null_macro"] = function()
+    -- The C parser gives NULL and nullptr the same capture. Match only a null
+    -- syntax node so comments and strings keep their normal highlighting.
+    return function(state)
+        local api = vim.api
+        local ns = api.nvim_create_namespace("CelourNull")
+        local queries = {}
+        local function draw(_, _, buf, top, bottom)
+            local module = package.loaded["vim.treesitter.highlighter"]
+            local highlighter = module and module.active[buf]
+            local lang = highlighter and highlighter.tree:lang()
+            if lang ~= "cpp" and lang ~= "c" then
+                return false
+            end
+            local tree = highlighter.tree:trees()[1]
+            if not tree then
+                return false
+            end
+            if queries[lang] == nil then
+                local ok, query = pcall(vim.treesitter.query.parse, lang, '((null) @macro (#eq? @macro "NULL"))')
+                queries[lang] = ok and query or false
+            end
+            local query = queries[lang]
+            if query then
+                for _, node in query:iter_captures(tree:root(), buf, top, bottom + 1) do
+                    local row, col, _, last = node:range()
+                    api.nvim_buf_set_extmark(buf, ns, row, col, {
+                        end_col = last,
+                        hl_group = "Macro",
+                        priority = (vim.hl or vim.highlight).priorities.treesitter + 1,
+                        ephemeral = true,
+                    })
+                end
+            end
+            return false
+        end
+
+        api.nvim_set_decoration_provider(ns, { on_win = draw })
+        state:on_stop(function()
+            api.nvim_set_decoration_provider(ns, {})
+        end)
+    end
 end
 
 factories["celour.runtime.numb"] = function()
@@ -1945,30 +2013,77 @@ factories["celour.runtime.windows"] = function()
             api.nvim_set_option_value(key, value, scope)
         end
         local function apply(win)
-            if not state.active or not api.nvim_win_is_valid(win) then
+            local config = api.nvim_win_get_config(win)
+            if config.relative == "" or previous[win] then
                 return
             end
-            if api.nvim_win_get_config(win).relative == "" then
-                return
-            end
-            local opts = { win = win, scope = "local" }
-            local hl = api.nvim_get_option_value("winhighlight", opts)
-            local blend
-            if hl:find("BlinkCmp", 1, true) then
-                -- Keep the editor text behind completion and documentation hidden.
-                blend = 0
-            elseif
-                hl:find("SnacksPicker", 1, true)
-                or hl:find("SnacksNormal", 1, true)
-                or vim.w[win].lsp_floating_bufnr
+            local hl = vim.wo[win].winhighlight
+            -- Numb manages its own lifetime. Leave overlays and animated notifications alone.
+            if
+                hl:find("TreesitterContext")
+                or hl:find("CelourPicker")
+                or hl:find("CelourNumb")
+                or hl:find("Backdrop")
+                or vim.bo[api.nvim_win_get_buf(win)].filetype == "notify"
             then
-                blend = amount
-            else
                 return
             end
-            override(win, "winblend", blend)
+            if
+                config.border
+                or vim.w[win].lsp_floating_bufnr
+                or hl:find("NormalFloat")
+                or hl:find("BlinkCmp")
+                or hl:find("SnacksPicker")
+                or hl:find("SnacksNormal")
+                or hl:find("Noice")
+                or hl:find("Telescope")
+                or hl:find("DropBarMenu")
+                or hl:find("NeoTreeFloat")
+            then
+                override(win, "winblend", amount)
+            end
         end
 
+        -- NUI and Telescope can open the content and border in separate windows
+        -- with noautocmd. Wait until both exist and coalesce events from one popup.
+        local pending = false
+        local function queue()
+            if pending then
+                return
+            end
+            pending = true
+            vim.schedule(function()
+                pending = false
+                if state.active then
+                    for _, win in ipairs(api.nvim_tabpage_list_wins(0)) do
+                        apply(win)
+                    end
+                end
+            end)
+        end
+
+        if amount > 0 then
+            api.nvim_create_autocmd("BufWinEnter", {
+                group = group,
+                callback = function()
+                    if api.nvim_win_get_config(0).relative ~= "" then
+                        queue()
+                    end
+                end,
+            })
+            api.nvim_create_autocmd("User", { group = group, pattern = "TelescopeFindPre", callback = queue })
+            -- Telescope swaps the preview buffer with noautocmd, resetting local options.
+            api.nvim_create_autocmd("User", {
+                group = group,
+                pattern = "TelescopePreviewerLoaded",
+                callback = function()
+                    local win = api.nvim_get_current_win()
+                    if vim.wo[win].winhighlight:find("TelescopePreviewNormal") then
+                        override(win, "winblend", amount)
+                    end
+                end,
+            })
+        end
         api.nvim_create_autocmd("WinNew", {
             group = group,
             callback = function()
@@ -1987,11 +2102,8 @@ factories["celour.runtime.windows"] = function()
                         return
                     end
                 end
-                if amount > 0 then
-                    local win = api.nvim_get_current_win()
-                    vim.schedule(function()
-                        apply(win)
-                    end)
+                if amount > 0 and api.nvim_win_get_config(0).relative ~= "" then
+                    queue()
                 end
             end,
         })

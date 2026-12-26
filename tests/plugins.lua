@@ -55,7 +55,7 @@ for _, bg in ipairs({ "dark", "light" }) do
     require("neo-tree.ui.highlights").setup()
     require("noice.config.highlights").setup()
     assert(hl("NeoTreeGitAdded").fg == hl("Added").fg)
-    assert(hl("BlinkCmpLabelMatch").fg == hl("Constant").fg)
+    assert(hl("BlinkCmpLabelMatch").fg == hl("AlphaHeader").fg)
     assert(hl("DropBarMenuHoverEntry").bg)
     assert(hl("NoiceLspProgressTitle").fg)
     assert(hl("NotifyERRORIcon").fg == hl("DiagnosticError").fg)

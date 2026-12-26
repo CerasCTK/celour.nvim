@@ -20,7 +20,7 @@ return function(paint, link)
     for _, part in ipairs({ "", "Box", "Input", "List", "Preview" }) do
         local group = "SnacksPicker" .. part
         link(part == "Preview" and "FloatBorder" or "SnacksPickerPanelBorder", group .. "Border")
-        paint(group .. "Title", "accent", nil, "bold")
+        paint(group .. "Title", "ui_accent", nil, "bold")
         paint(group .. "Footer", "subtle")
         paint(group .. "CursorLine", nil, "focus")
     end
@@ -33,7 +33,7 @@ return function(paint, link)
     )
     paint(
         "SnacksPickerSelected SnacksPickerPrompt SnacksPickerInputSearch SnacksPickerGitBranchCurrent",
-        "accent",
+        "ui_accent",
         nil,
         "bold"
     )
@@ -53,7 +53,7 @@ return function(paint, link)
     link("Removed", "SnacksPickerGitStatusDeleted")
     link("Changed", "SnacksPickerGitStatusModified")
     link("Normal", "SnacksDashboardNormal")
-    paint("SnacksDashboardHeader", "accent", nil, "bold")
+    paint("SnacksDashboardHeader", "ui_accent", nil, "bold")
     paint("SnacksDashboardIcon", "folder")
     paint("SnacksDashboardDesc", "fg")
     paint("SnacksDashboardKey", "bright", nil, "bold")

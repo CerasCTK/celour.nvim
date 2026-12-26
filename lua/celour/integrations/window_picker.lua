@@ -1,6 +1,6 @@
 return function(paint, link)
-    paint("WindowPickerStatusLine WindowPickerWinBar", "bg", "accent", "bold")
+    paint("WindowPickerStatusLine WindowPickerWinBar", "bg", "ui_accent", "bold")
     paint("WindowPickerStatusLineNC WindowPickerWinBarNC", "bright", "selection", "bold")
-    paint("CelourPickerLetter", "accent", "float", "bold")
-    paint("CelourPickerBorder", "accent", "float")
+    paint("CelourPickerLetter", "ui_accent", "float", "bold")
+    paint("CelourPickerBorder", "ui_accent", "float")
 end

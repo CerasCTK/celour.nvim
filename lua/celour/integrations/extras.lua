@@ -1,7 +1,7 @@
 return function(paint, link)
     link(
         "NormalFloat",
-        "TelescopeNormal TelescopePromptNormal LazyNormal MasonNormal TroubleNormal WhichKeyNormal MiniPickNormal"
+        "TelescopeNormal TelescopePromptNormal TelescopePreviewNormal TelescopeResultsNormal LazyNormal MasonNormal TroubleNormal WhichKeyNormal MiniPickNormal"
     )
     link(
         "FloatBorder",
@@ -59,11 +59,12 @@ return function(paint, link)
     link("TabLineSel", "MiniTablineCurrent")
     link("StatusLine", "MiniStatuslineFileinfo MiniStatuslineDevinfo MiniStatuslineFilename")
     link("CurSearch", "MiniStatuslineModeNormal MiniStatuslineModeInsert MiniStatuslineModeVisual")
-    link("Title", "DashboardHeader MiniStarterHeader LazyH1 MasonHeader")
+    link("AlphaHeader", "DashboardHeader MiniStarterHeader")
+    link("Title", "LazyH1 MasonHeader")
     link("Comment", "DashboardFooter MiniStarterFooter")
     link("Special", "DashboardCenter DashboardShortCut MiniStarterItem")
     link("Function", "DashboardIcon MiniStarterItemPrefix LazyButtonActive MasonHighlight")
-    paint("AlphaHeader", "accent", nil, "bold")
+    paint("AlphaHeader", "ui_accent", nil, "bold")
     paint("AlphaIcon", "folder")
     paint("AlphaButtons", "fg")
     paint("AlphaShortcut", "bright", nil, "bold")

@@ -28,30 +28,77 @@ return function(state, opts)
         api.nvim_set_option_value(key, value, scope)
     end
     local function apply(win)
-        if not state.active or not api.nvim_win_is_valid(win) then
+        local config = api.nvim_win_get_config(win)
+        if config.relative == "" or previous[win] then
             return
         end
-        if api.nvim_win_get_config(win).relative == "" then
-            return
-        end
-        local opts = { win = win, scope = "local" }
-        local hl = api.nvim_get_option_value("winhighlight", opts)
-        local blend
-        if hl:find("BlinkCmp", 1, true) then
-            -- Keep the editor text behind completion and documentation hidden.
-            blend = 0
-        elseif
-            hl:find("SnacksPicker", 1, true)
-            or hl:find("SnacksNormal", 1, true)
-            or vim.w[win].lsp_floating_bufnr
+        local hl = vim.wo[win].winhighlight
+        -- Numb manages its own lifetime. Leave overlays and animated notifications alone.
+        if
+            hl:find("TreesitterContext")
+            or hl:find("CelourPicker")
+            or hl:find("CelourNumb")
+            or hl:find("Backdrop")
+            or vim.bo[api.nvim_win_get_buf(win)].filetype == "notify"
         then
-            blend = amount
-        else
             return
         end
-        override(win, "winblend", blend)
+        if
+            config.border
+            or vim.w[win].lsp_floating_bufnr
+            or hl:find("NormalFloat")
+            or hl:find("BlinkCmp")
+            or hl:find("SnacksPicker")
+            or hl:find("SnacksNormal")
+            or hl:find("Noice")
+            or hl:find("Telescope")
+            or hl:find("DropBarMenu")
+            or hl:find("NeoTreeFloat")
+        then
+            override(win, "winblend", amount)
+        end
     end
 
+    -- NUI and Telescope can open the content and border in separate windows
+    -- with noautocmd. Wait until both exist and coalesce events from one popup.
+    local pending = false
+    local function queue()
+        if pending then
+            return
+        end
+        pending = true
+        vim.schedule(function()
+            pending = false
+            if state.active then
+                for _, win in ipairs(api.nvim_tabpage_list_wins(0)) do
+                    apply(win)
+                end
+            end
+        end)
+    end
+
+    if amount > 0 then
+        api.nvim_create_autocmd("BufWinEnter", {
+            group = group,
+            callback = function()
+                if api.nvim_win_get_config(0).relative ~= "" then
+                    queue()
+                end
+            end,
+        })
+        api.nvim_create_autocmd("User", { group = group, pattern = "TelescopeFindPre", callback = queue })
+        -- Telescope swaps the preview buffer with noautocmd, resetting local options.
+        api.nvim_create_autocmd("User", {
+            group = group,
+            pattern = "TelescopePreviewerLoaded",
+            callback = function()
+                local win = api.nvim_get_current_win()
+                if vim.wo[win].winhighlight:find("TelescopePreviewNormal") then
+                    override(win, "winblend", amount)
+                end
+            end,
+        })
+    end
     api.nvim_create_autocmd("WinNew", {
         group = group,
         callback = function()
@@ -70,11 +117,8 @@ return function(state, opts)
                     return
                 end
             end
-            if amount > 0 then
-                local win = api.nvim_get_current_win()
-                vim.schedule(function()
-                    apply(win)
-                end)
+            if amount > 0 and api.nvim_win_get_config(0).relative ~= "" then
+                queue()
             end
         end,
     })

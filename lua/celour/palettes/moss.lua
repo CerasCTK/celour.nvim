@@ -22,7 +22,8 @@ return {
         emphasis = "#ECE1BC",
         bright = "#F5EDD5",
         accent = "#F3C77C",
-        cursor_number = "#F3C77C",
+        ui_accent = "#B9D77B",
+        cursor_number = "#B9D77B",
 
         -- Syntax
         keyword = "#B4D675",
@@ -78,7 +79,8 @@ return {
         emphasis = "#2C2C1A",
         bright = "#1D2114",
         accent = "#734004",
-        cursor_number = "#734004",
+        ui_accent = "#395516",
+        cursor_number = "#395516",
 
         -- Syntax
         keyword = "#35500E",

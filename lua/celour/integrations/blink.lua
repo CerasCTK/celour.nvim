@@ -12,7 +12,7 @@ return function(paint, link)
     link("PmenuThumb", "BlinkCmpScrollBarThumb")
     link("CursorLine", "BlinkCmpDocCursorLine")
     paint("BlinkCmpDocSeparator", "rim")
-    paint("BlinkCmpSignatureHelpActiveParameter", "accent", "completion", "bold")
+    paint("BlinkCmpSignatureHelpActiveParameter", "ui_accent", "completion", "bold")
     -- Cover the standard completion kinds without loading the LSP client.
     for target, kinds in pairs({
         Function = "Function Method",

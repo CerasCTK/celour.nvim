@@ -5,7 +5,7 @@ return function(paint, link)
         "NoicePopupBorder NoiceSplitBorder NoiceConfirmBorder NoicePopupmenuBorder NoiceCmdlinePopupBorder"
     )
     link("FloatTitle", "NoiceCmdlinePopupTitle")
-    link("Constant", "NoiceCmdlineIcon NoiceCmdlineIconSearch NoiceCmdlinePopupBorderSearch NoiceLspProgressSpinner")
+    link("PmenuMatch", "NoiceCmdlineIcon NoiceCmdlineIconSearch NoiceCmdlinePopupBorderSearch NoiceLspProgressSpinner")
     link("Title", "NoiceCmdlinePrompt NoiceFormatTitle NoiceLspProgressClient")
     paint("NoiceLspProgressTitle NoiceFormatKind NoiceFormatEvent", "subtle")
     link("Pmenu", "NoicePopupmenu")

@@ -16,12 +16,18 @@ for _ = 1, 3 do
     vim.cmd.colorscheme("celour")
     assert(#vim.fn.getmatches() == #matches + 1)
     assert(require("lualine.themes.celour").normal.a.bg)
-    assert(hl("NoiceLspProgressSpinner").fg == hl("Constant").fg)
+    assert(hl("NoiceLspProgressSpinner").fg == hl("AlphaHeader").fg)
     assert(hl("CelourDropbarCursor").blend == 100)
-    assert(hl("CelourBufferActive").sp == hl("Constant").fg)
+    assert(hl("CelourBufferActive").sp == hl("AlphaHeader").fg)
     assert(hl("CelourBufferActive").bg ~= hl("CelourBufferTab").bg)
     assert(hl("CelourBufferStrip").bg ~= hl("CelourBufferTab").bg)
 end
+api.nvim_buf_set_lines(0, 0, -1, false, { string.rep("a", 55), "body" })
+api.nvim__inspect_cell(1, 0, 0)
+vim.cmd("redraw!")
+assert(api.nvim__inspect_cell(1, 0, 49)[2].bold)
+assert(not api.nvim__inspect_cell(1, 0, 50)[2].bold)
+assert(not api.nvim__inspect_cell(1, 1, 0)[2].bold)
 local win = api.nvim_open_win(api.nvim_create_buf(false, true), true, {
     relative = "editor",
     row = 1,
@@ -35,7 +41,7 @@ api.nvim_set_option_value("winblend", 3, { win = win, scope = "local" })
 vim.bo.filetype = "dropbar_menu"
 assert(vim.o.guicursor ~= cursor)
 assert(vim.wait(100, function()
-    return vim.wo.winblend == 0
+    return vim.wo.winblend == 8
 end))
 vim.cmd.colorscheme("default")
 assert(vim.o.guicursor == cursor and vim.wo.winblend == 3)
