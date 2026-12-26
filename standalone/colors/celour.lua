@@ -36,7 +36,7 @@ factories["celour.highlights.editor"] = function()
         paint("Pmenu", "fg", "panel")
         paint("Cursor lCursor TermCursor", "bg", "bright")
         paint("CursorLine CursorColumn ColorColumn", nil, "cursor_line")
-        paint("LineNr FoldColumn", "muted")
+        paint("LineNr", "muted")
         link("LineNr", "LineNrAbove LineNrBelow")
         paint("CursorLineNr", "cursor_number", nil, "bold")
         paint("NonText Whitespace EndOfBuffer WinSeparator", "guide")
@@ -205,6 +205,9 @@ factories["celour"] = function()
         c.add = mix(c.bg, git.added, 0.11)
         c.change = mix(c.bg, git.modified, 0.10)
         c.delete = mix(c.bg, git.deleted, 0.11)
+        c.untracked = mix(c.bg, git.untracked, 0.11)
+        c.add_word = mix(c.bg, git.added, 0.22)
+        c.delete_word = mix(c.bg, git.deleted, 0.22)
         c.change_word = mix(c.bg, git.modified, 0.22)
         return c
     end
@@ -343,7 +346,7 @@ factories["celour.integrations.extras"] = function()
         link("LspReferenceWrite", "IlluminatedWordWrite")
         link("CelourGitConflict", "DiffviewStatusUnmerged NvimTreeGitMerge")
         link("CelourGitRenamed", "DiffviewStatusRenamed NvimTreeGitRenamed")
-        link("CelourGitUntracked", "GitSignsUntracked GitSignsUntrackedNr GitSignsUntrackedCul DiffviewStatusUntracked")
+        link("CelourGitUntracked", "DiffviewStatusUntracked")
         link("CelourGitIgnored", "NvimTreeGitIgnored DiffviewStatusIgnored")
         link("PmenuMatch", "TelescopePreviewMatch MiniPickMatchMarked")
         link("CurSearch", "MiniJump2dSpot")
@@ -351,18 +354,13 @@ factories["celour.integrations.extras"] = function()
         link("FloatBorder", "MiniFilesBorder")
         link("Title", "MiniFilesTitle TroubleTitle WhichKeyTitle")
         link("SnippetTabstop", "LuasnipInsertNodeActive LuasnipChoiceNodeActive NeogenSnippet")
-        link("Added", "GitSignsAdd MiniDiffSignAdd DiffviewStatusAdded NvimTreeGitNew")
+        link("Added", "MiniDiffSignAdd DiffviewStatusAdded NvimTreeGitNew")
         paint("SpectreReplace GrugFarReplacement NeotestPassed OverseerSUCCESS", "hint")
-        link("Removed", "GitSignsDelete GitSignsTopdelete MiniDiffSignDelete DiffviewStatusDeleted NvimTreeGitDeleted")
+        link("Removed", "MiniDiffSignDelete DiffviewStatusDeleted NvimTreeGitDeleted")
         paint("NeotestFailed OverseerFAILURE DapBreakpoint DapUIStop", "error")
-        link("Changed", "GitSignsChange GitSignsChangedelete MiniDiffSignChange DiffviewStatusModified NvimTreeGitDirty")
+        link("Changed", "MiniDiffSignChange DiffviewStatusModified NvimTreeGitDirty")
         link("DiagnosticInfo", "NeotestRunning OverseerRUNNING DapUIType")
-        for _, action in ipairs({ "Add", "Change", "Delete" }) do
-            local sign = "GitSigns" .. action
-            link(sign, sign .. "Nr " .. sign .. "Cul GitSignsStaged" .. action)
-            link("Diff" .. action, "GitSigns" .. action .. "Ln GitSigns" .. action .. "Preview")
-        end
-        link("Comment", "GitSignsCurrentLineBlame NvimDapVirtualText DapUIFloatBorder DapBreakpointRejected NeotestSkipped")
+        link("Comment", "NvimDapVirtualText DapUIFloatBorder DapBreakpointRejected NeotestSkipped")
         link("DiagnosticWarn", "DapStopped DapUIBreakpointsCurrentLine DapBreakpointCondition")
         link("Title", "DapUIScope DapUIThread DapUIWatchesValue DapUIFrameName NeotestFocused")
         link("Function", "DapUIFunction DapUIPlayPause DapUIRestart")
@@ -390,6 +388,42 @@ factories["celour.integrations.extras"] = function()
     end
 end
 
+factories["celour.integrations.gitsigns"] = function()
+    local signs = {
+        Add = { "added", "add" },
+        Change = { "modified", "change" },
+        Changedelete = { "modified", "change" },
+        Delete = { "deleted", "delete" },
+        Topdelete = { "deleted", "delete" },
+        Untracked = { "untracked", "untracked" },
+    }
+
+    return function(paint, link, p)
+        for kind, role in pairs(signs) do
+            local base = "GitSigns" .. kind
+            local staged = "GitSignsStaged" .. kind
+            local fg = p.git[role[1]]
+            link("CelourGit" .. role[1], base .. " " .. base .. "Nr")
+            vim.api.nvim_set_hl(0, base .. "Cul", { fg = fg, bg = p.cursor_line, bold = true })
+            -- Keep staged marks legible on light backgrounds without enabling them.
+            vim.api.nvim_set_hl(0, staged, { fg = fg, italic = true })
+            link(staged, staged .. "Nr")
+            vim.api.nvim_set_hl(0, staged .. "Cul", { fg = fg, bg = p.cursor_line, italic = true, bold = true })
+            paint(base .. "Ln " .. staged .. "Ln", nil, role[2])
+        end
+
+        for kind, tone in pairs({ Add = "add_word", Change = "change_word", Delete = "delete_word" }) do
+            local base = "GitSigns" .. kind
+            link("Diff" .. kind, base .. "Preview")
+            paint(base .. "Inline " .. base .. "LnInline", "bright", tone, "bold")
+        end
+        link("DiffDelete", "GitSignsDeleteVirtLn")
+        link("GitSignsDeleteInline", "GitSignsDeleteVirtLnInLine")
+        link("LineNr", "GitSignsVirtLnum")
+        link("Comment", "GitSignsCurrentLineBlame")
+    end
+end
+
 factories["celour.integrations.indent"] = function()
     return function(paint, link)
         paint("IblIndent IblWhitespace MiniIndentscopeSymbolOff", "guide")
@@ -402,6 +436,7 @@ factories["celour.integrations"] = function()
         "blink",
         "bufferline",
         "dropbar",
+        "gitsigns",
         "indent",
         "mini_icons",
         "navic",
@@ -409,6 +444,7 @@ factories["celour.integrations"] = function()
         "noice",
         "notify",
         "snacks",
+        "statuscol",
         "treesitter_context",
         "window_picker",
         "extras",
@@ -587,6 +623,16 @@ factories["celour.integrations.snacks"] = function()
         link("Special", "SnacksDashboardDesc")
         link("Function", "SnacksDashboardKey")
         link("NormalFloat", "SnacksNotifierInfo SnacksNotifierDebug")
+    end
+end
+
+factories["celour.integrations.statuscol"] = function()
+    -- statuscol.builtin uses Neovim groups for empty cells and fold markers.
+    -- Occupied cells keep their GitSigns or DiagnosticSign highlight.
+    return function(paint, link)
+        link("LineNr", "FoldColumn")
+        paint("CursorLineSign", "fg", "cursor_line")
+        paint("CursorLineFold", "cursor_number", "cursor_line", "bold")
     end
 end
 

@@ -86,6 +86,12 @@ Nhật Hoa dùng vàng kim cho tệp thêm mới, champagne cho tệp chưa theo
 
 Hải Mộc phối ngọc biển với xanh sóng, Tử Nguyệt dùng lan tím và tím lam, Trầm Mộc dùng rêu non và đồng đất, Sơn Trà dùng đào và hồng trà, Bắc Đẩu dùng băng lam và chàm. Mỗi biến thể khai báo màu Git riêng trong bảng `git` của từng chế độ. Các biểu tượng mini.icons dùng màu cú pháp của cùng bảng màu.
 
+## Gitsigns và statuscol
+
+Gitsigns dùng cùng màu thêm, sửa, xóa và chưa theo dõi với Neo-tree. Dòng hiện tại dùng dấu đậm. Preview hunk, diff từng từ, dòng ảo và blame dùng màu của biến thể hiện tại. Celour khai báo cả nhóm staged nhưng giữ nguyên tùy chọn `signs_staged_enable` của plugin.
+
+statuscol dùng các nhóm gốc `SignColumn`, `CursorLineSign`, `LineNr`, `CursorLineNr`, `FoldColumn` và `CursorLineFold`. Celour chỉ tô màu, giữ nguyên các segment, biểu tượng, phím tắt và xử lý nhấp chuột. Các nhóm này cũng áp dụng cho cột mặc định của Neovim.
+
 ## Cửa sổ nổi, Explorer và Git
 
 Khi dùng `:colorscheme celour`, Glass mặc định ở mức 8 cho cửa sổ LSP và Snacks được nhận diện. Blink dùng nền đặc để tránh chữ phía sau xuyên qua. Plugin quyết định kiểu viền. Glass dùng `winblend`, hiệu ứng nhòe trong preview chỉ là mô phỏng.
@@ -178,6 +184,8 @@ Kiểm tra trong Neovim sạch từ thư mục gốc, thay `PACK` bằng thư m�
 nvim --clean -n -i NONE --headless -l tests/check.lua
 nvim --clean -n -i NONE --headless -l tests/session.lua standalone
 nvim --clean -n -i NONE --headless -l tests/plugins.lua PACK
+nvim --clean -n -i NONE --headless -l tests/gutter.lua PACK
+nvim --clean -n -i NONE --headless -l tests/gutter.lua PACK standalone
 nvim --clean -n -i NONE --headless -l tests/bufferline.lua PACK/bufferline.nvim PACK/mini.icons
 ```
 

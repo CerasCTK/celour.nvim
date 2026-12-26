@@ -157,6 +157,23 @@ local function check_windows()
         contrast(hl(name).fg, hl("NormalFloat").bg, 4.5, "Hover " .. name)
     end
     assert(hl("DiffAdd").bg ~= hl("DiffChange").bg and hl("DiffChange").bg ~= hl("DiffDelete").bg)
+    for _, kind in ipairs({ "Add", "Change", "Delete", "Topdelete", "Changedelete", "Untracked" }) do
+        local base = "GitSigns" .. kind
+        for _, name in ipairs({ base, "GitSignsStaged" .. kind }) do
+            local active = hl(name .. "Cul")
+            assert(hl(name .. "Nr").fg == hl(base).fg and active.fg == hl(base).fg)
+            assert(active.bold and active.bg == hl("CursorLine").bg)
+            contrast(active.fg, active.bg, 4.5, name)
+        end
+    end
+    for _, kind in ipairs({ "Add", "Change", "Delete" }) do
+        local inline = hl("GitSigns" .. kind .. "Inline")
+        contrast(inline.fg, inline.bg, 4.5, kind .. " inline")
+        assert(inline.bg ~= hl("GitSigns" .. kind .. "Preview").bg)
+    end
+    assert(hl("FoldColumn").fg == hl("LineNr").fg)
+    assert(hl("CursorLineFold").fg == hl("CursorLineNr").fg)
+    assert(hl("CursorLineSign").bg == hl("CursorLine").bg)
     assert(hl("GitSignsChange").fg == hl("SnacksPickerGitStatusModified").fg)
 end
 

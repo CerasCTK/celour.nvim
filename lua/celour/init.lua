@@ -25,6 +25,9 @@ function M.palette()
     c.add = mix(c.bg, git.added, 0.11)
     c.change = mix(c.bg, git.modified, 0.10)
     c.delete = mix(c.bg, git.deleted, 0.11)
+    c.untracked = mix(c.bg, git.untracked, 0.11)
+    c.add_word = mix(c.bg, git.added, 0.22)
+    c.delete_word = mix(c.bg, git.deleted, 0.22)
     c.change_word = mix(c.bg, git.modified, 0.22)
     return c
 end
