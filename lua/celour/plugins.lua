@@ -44,6 +44,45 @@ return function(paint, link)
         "BookmarkLine MarksSignHL MiniCursorword MiniCursorwordCurrent IlluminatedWordText IlluminatedWordRead"
     )
     link("LspReferenceWrite", "IlluminatedWordWrite")
+    -- Snacks Explorer, buffers and Git status use the same picker windows.
+    link("Pmenu", "SnacksNormal SnacksNormalNC SnacksPicker SnacksPickerBox SnacksPickerList SnacksPickerInput")
+    link("NormalFloat", "SnacksPickerPreview")
+    link("FloatTitle", "SnacksTitle SnacksWinTitle")
+    link("FloatFooter", "SnacksFooter")
+    paint("SnacksWinBar", "bright", "panel", "bold")
+    paint("SnacksWinBarNC", "muted", "panel")
+    paint("SnacksWinSeparator SnacksPickerTree", "border")
+    paint("SnacksPickerPanelBorder", "rim", "panel")
+    for _, part in ipairs({ "", "Box", "Input", "List", "Preview" }) do
+        local group = "SnacksPicker" .. part
+        link(part == "Preview" and "FloatBorder" or "SnacksPickerPanelBorder", group .. "Border")
+        paint(group .. "Title", "accent", nil, "bold")
+        paint(group .. "Footer", "subtle")
+        paint(group .. "CursorLine", nil, "focus")
+    end
+    paint("SnacksPickerDirectory", "folder", nil, "bold")
+    paint("SnacksPickerFile SnacksPickerIconFile", "fg")
+    paint("SnacksPickerPathHidden SnacksPickerDir SnacksPickerLink SnacksPickerBufType", "subtle")
+    paint(
+        "SnacksPickerPathIgnored SnacksPickerDimmed SnacksPickerUnselected SnacksPickerTotals SnacksPickerBufFlags SnacksPickerGitStatusIgnored",
+        "muted"
+    )
+    paint(
+        "SnacksPickerSelected SnacksPickerPrompt SnacksPickerInputSearch SnacksPickerGitBranchCurrent",
+        "accent",
+        nil,
+        "bold"
+    )
+    link("Special", "SnacksPickerGitBranch SnacksPickerGitCommit SnacksPickerBufNr")
+    link("DiagnosticError", "SnacksPickerLinkBroken SnacksPickerGitStatusUnmerged SnacksDiffConflict")
+    link("Added", "SnacksPickerGitStatusCopied SnacksPickerGitStatusStaged")
+    link("DiagnosticInfo", "SnacksPickerGitStatusRenamed SnacksPickerGitStatusUntracked")
+    link("Special", "SnacksPickerGitStatus")
+    link("DiffAdd", "SnacksDiffAdd")
+    link("DiffDelete", "SnacksDiffDelete")
+    link("Title", "SnacksDiffHeader")
+    link("Comment", "SnacksDiffLabel")
+
     -- Blink combines the selected row with each label and icon. Preserve their foregrounds.
     -- Match the editor inside and outside the rounded border cells.
     link("Normal", "BlinkCmpMenu BlinkCmpDoc BlinkCmpSignatureHelp")

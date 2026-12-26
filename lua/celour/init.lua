@@ -24,6 +24,83 @@ function M.palette()
     return c
 end
 
+-- Window-local translucency. Plugins finish configuring windows after WinNew.
+local function setup_glass()
+    local value = vim.g.celour_glass
+    local amount = (value == nil or value == true) and 8 or tonumber(value)
+    if not amount or amount < 1 then
+        return
+    end
+    amount = math.min(100, math.floor(amount))
+    local api = vim.api
+    local group = api.nvim_create_augroup("CelourGlass", { clear = true })
+    local previous, active = {}, true
+    local function apply(win)
+        if not active or not api.nvim_win_is_valid(win) then
+            return
+        end
+        if api.nvim_win_get_config(win).relative == "" then
+            return
+        end
+        local opts = { win = win, scope = "local" }
+        local hl = api.nvim_get_option_value("winhighlight", opts)
+        local blend
+        if hl:find("BlinkCmp", 1, true) then
+            -- Keep the editor text behind completion and documentation hidden.
+            blend = 0
+        elseif
+            hl:find("SnacksPicker", 1, true)
+            or hl:find("SnacksNormal", 1, true)
+            or vim.w[win].lsp_floating_bufnr
+        then
+            blend = amount
+        else
+            return
+        end
+        local current = api.nvim_get_option_value("winblend", opts)
+        if current == blend then
+            return
+        end
+        previous[win] = { original = current, applied = blend }
+        api.nvim_set_option_value("winblend", blend, opts)
+    end
+
+    api.nvim_create_autocmd("WinNew", {
+        group = group,
+        callback = function()
+            local win = api.nvim_get_current_win()
+            vim.schedule(function()
+                apply(win)
+            end)
+        end,
+    })
+    api.nvim_create_autocmd("WinClosed", {
+        group = group,
+        callback = function(ev)
+            previous[tonumber(ev.match)] = nil
+        end,
+    })
+    api.nvim_create_autocmd("ColorSchemePre", {
+        group = group,
+        once = true,
+        callback = function()
+            active = false
+            for win, state in pairs(previous) do
+                if api.nvim_win_is_valid(win) and vim.wo[win].winblend == state.applied then
+                    api.nvim_set_option_value("winblend", state.original, { win = win, scope = "local" })
+                end
+            end
+            api.nvim_clear_autocmds({ group = group })
+        end,
+    })
+    -- Only scan existing windows on a reload or late activation.
+    if vim.v.vim_did_enter == 1 or vim.fn.winnr("$") > 1 then
+        for _, win in ipairs(api.nvim_list_wins()) do
+            apply(win)
+        end
+    end
+end
+
 function M.load()
     local p = M.palette()
     vim.cmd("highlight clear")
@@ -164,6 +241,7 @@ function M.load()
         paint("Spell" .. name, nil, nil, "undercurl", tone)
     end
     plugins(paint, link)
+    setup_glass()
     for i, color in ipairs(p.terminal) do
         vim.g["terminal_color_" .. (i - 1)] = color
     end
