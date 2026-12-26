@@ -21,9 +21,8 @@ end]],
 local paths = vim.fn.glob("lua/**/*.lua", false, true)
 for _, path in ipairs(vim.fn.sort(paths)) do
     local name = path:gsub("\\", "/"):sub(5, -5):gsub("/", "."):gsub("%.init$", "")
-    local src = read(path)
-    src = ("    " .. src:gsub("\n", "\n    ")):gsub("\n +\n", "\n\n")
-    chunks[#chunks + 1] = ("factories[%q] = function()\n%s\nend"):format(name, src)
+    local src = read(path):gsub("\n", "\n    "):gsub("\n +\n", "\n\n")
+    chunks[#chunks + 1] = ("factories[%q] = function()\n    %s\nend"):format(name, src)
 end
 chunks[#chunks + 1] = 'require("celour").load(factories["lualine.themes.celour"])'
 local bundle = table.concat(chunks, "\n\n")
