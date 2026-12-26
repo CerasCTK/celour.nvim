@@ -45,4 +45,49 @@ return {
             "#9E9E9E", "#DCDCDC", "#E8E8E8", "#E6C377", "#AFAFAF", "#BEBEBE", "#E1D5B7", "#F2F2F2",
         },
     },
+    light = {
+        -- Editor
+        bg = "#F4F2EC",
+        fg = "#302E2B",
+        panel = "#ECE9E2",
+        cursor_line = "#E7E3DA",
+        selection = "#CFC5AD",
+        border = "#797368",
+        guide = "#CAC5B9",
+        raised = "#DED9CF",
+        tab_strip = "#FAF9F5",
+        active_tab = "#D3CEC3",
+        statusline = "#EAE6DE",
+        menu = "#312F2A",
+        folder = "#383631",
+
+        -- Text
+        muted = "#504D46",
+        subtle = "#44423E",
+        emphasis = "#242320",
+        bright = "#191815",
+        accent = "#714600",
+        cursor_number = "#714600",
+
+        -- Syntax
+        keyword = "#413F3B",
+        func = "#201E1A",
+        type = "#393833",
+        string = "#49473E",
+        number = "#514839",
+        special = "#604627",
+        delimiter = "#4D4A42",
+
+        -- Diagnostics
+        error = "#8A3033",
+        warn = "#704706",
+        info = "#424340",
+        hint = "#305A45",
+
+        -- ANSI 0–7, then their bright counterparts.
+        terminal = {
+            "#797368", "#8A3033", "#305A45", "#704706", "#424340", "#393733", "#41423D", "#302E2B",
+            "#504D46", "#423F3B", "#26563E", "#714600", "#45433E", "#44413C", "#604627", "#191815",
+        },
+    },
 }
