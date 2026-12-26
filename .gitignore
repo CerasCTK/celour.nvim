@@ -1,0 +1,28 @@
+# Neovim swap, backup, undo and session files
+*.sw[a-p]
+*~
+/Session.vim
+/Sessionx.vim
+/.nvim.lua
+/.nvimrc
+/.exrc
+
+# Local workspaces and caches
+/.idea/
+/.vscode/
+/.cache/
+/.nvim/
+
+# Logs, profiling and Lua coverage
+*.log
+*.log.*
+/luacov.stats.out
+/luacov.report.out
+*.luac
+
+# Operating system metadata
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+/preview.html
