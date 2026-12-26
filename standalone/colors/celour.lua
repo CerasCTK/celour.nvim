@@ -934,63 +934,7 @@ local palettes = (function()
 end)()
 
 local plugins = (function()
-    -- Slanted separators use the strip background as ink. Bufferline also copies
-    -- each buffer's highlight into dynamically generated file icon groups.
-    local function setup_bufferline(c)
-        local api = vim.api
-        local group = api.nvim_create_augroup("CelourBufferline", { clear = true })
-        local function apply()
-            local config = package.loaded["bufferline.config"]
-            local hl = package.loaded["bufferline.highlights"]
-            local cfg = config and config.get and config.get()
-            if not (cfg and cfg.options and cfg.highlights and hl and hl.set) then
-                return
-            end
-            local style = cfg.options.separator_style
-            if not (style == "slant" or style == "padded_slant" or style == "slope" or style == "padded_slope") then
-                return
-            end
-            if cfg.options.themable == false or (cfg.user and cfg.user.highlights) then
-                return
-            end
-            local fill = c.tab_strip
-            for name, spec in pairs(cfg.highlights) do
-                local edge = name:match("^separator") or name:match("^tab_separator")
-                local strip = name == "fill"
-                    or name == "trunc_marker"
-                    or name == "offset_separator"
-                    or name == "group_separator"
-                if spec.hl_group and spec.bg and name ~= "group_label" then
-                    spec.bg = strip and fill or name:match("_selected$") and c.active_tab or c.raised
-                    if edge then
-                        spec.fg = fill
-                    elseif name == "indicator_visible" then
-                        spec.fg = spec.bg
-                    end
-                    -- Keep the selected underline continuous across both slanted edges.
-                    if spec.underline then
-                        spec.sp = c.accent
-                    end
-                    spec.default = false
-                    hl.set(spec.hl_group, spec)
-                end
-            end
-            if hl.reset_icon_hl_cache then
-                hl.reset_icon_hl_cache()
-            end
-        end
-        api.nvim_create_autocmd("OptionSet", { group = group, pattern = "tabline", callback = apply })
-        api.nvim_create_autocmd("VimEnter", { group = group, once = true, callback = apply })
-        api.nvim_create_autocmd("ColorScheme", { group = group, pattern = "celour", callback = apply })
-        api.nvim_create_autocmd("ColorSchemePre", {
-            group = group,
-            once = true,
-            callback = function()
-                api.nvim_clear_autocmds({ group = group })
-            end,
-        })
-    end
-
+    -- Highlight definitions only. Plugins own their configuration and events.
     return function(paint, link, colors, icon_roles)
         -- Dropbar overlays the row, symbol and icon independently.
         link("NormalFloat", "DropBarMenuNormalFloat")
@@ -1198,7 +1142,6 @@ local plugins = (function()
         link("Title", "DapUIScope DapUIThread DapUIWatchesValue DapUIFrameName NeotestFocused")
         link("Function", "DapUIFunction DapUIPlayPause DapUIRestart")
         link("Visual", "DapStoppedLine DapUIBreakpointsLine")
-        setup_bufferline(colors)
         link("TabLineFill", "MiniTablineFill")
         link("TabLine", "MiniTablineHidden MiniTablineVisible")
         link("TabLineSel", "MiniTablineCurrent")
@@ -1293,208 +1236,6 @@ local celour = (function()
         c.delete = mix(c.bg, git.deleted, 0.11)
         c.change_word = mix(c.bg, git.modified, 0.22)
         return c
-    end
-
-    -- Window-local translucency. Plugins finish configuring windows after WinNew.
-    local function setup_glass()
-        local value = vim.g.celour_glass
-        local amount = (value == nil or value == true) and 8 or tonumber(value)
-        amount = math.max(0, math.min(100, math.floor(amount or 0)))
-        local api = vim.api
-        local group = api.nvim_create_augroup("CelourGlass", { clear = true })
-        local previous, active = {}, true
-        local function apply(win)
-            if not active or not api.nvim_win_is_valid(win) then
-                return
-            end
-            if api.nvim_win_get_config(win).relative == "" then
-                return
-            end
-            local opts = { win = win, scope = "local" }
-            local hl = api.nvim_get_option_value("winhighlight", opts)
-            local blend
-            if hl:find("BlinkCmp", 1, true) then
-                -- Keep the editor text behind completion and documentation hidden.
-                blend = 0
-            elseif
-                hl:find("SnacksPicker", 1, true)
-                or hl:find("SnacksNormal", 1, true)
-                or vim.w[win].lsp_floating_bufnr
-            then
-                blend = amount
-            else
-                return
-            end
-            local current = api.nvim_get_option_value("winblend", opts)
-            if current == blend then
-                return
-            end
-            previous[win] = { original = current, applied = blend }
-            api.nvim_set_option_value("winblend", blend, opts)
-        end
-
-        api.nvim_create_autocmd("WinNew", {
-            group = group,
-            callback = function()
-                -- Big letters have no filetype or dedicated highlights. Only style floats
-                -- opened directly by this renderer, before the picker waits for input.
-                local hint = package.loaded["window-picker.hints.floating-big-letter-hint"]
-                if type(hint) == "table" then
-                    local caller = debug.getinfo(3, "f")
-                    if caller and caller.func == hint._show_letter_in_window then
-                        -- WinNew runs before the scratch buffer receives its window defaults.
-                        api.nvim_set_option_value(
-                            "winhighlight",
-                            "Normal:CelourPickerLetter,NormalFloat:CelourPickerLetter,FloatBorder:CelourPickerBorder",
-                            { win = 0 }
-                        )
-                        return
-                    end
-                end
-                if amount > 0 then
-                    local win = api.nvim_get_current_win()
-                    vim.schedule(function()
-                        apply(win)
-                    end)
-                end
-            end,
-        })
-        if amount > 0 then
-            api.nvim_create_autocmd("WinClosed", {
-                group = group,
-                callback = function(ev)
-                    previous[tonumber(ev.match)] = nil
-                end,
-            })
-        end
-        api.nvim_create_autocmd("ColorSchemePre", {
-            group = group,
-            once = true,
-            callback = function()
-                active = false
-                for win, state in pairs(previous) do
-                    if api.nvim_win_is_valid(win) and vim.wo[win].winblend == state.applied then
-                        api.nvim_set_option_value("winblend", state.original, { win = win, scope = "local" })
-                    end
-                end
-                api.nvim_clear_autocmds({ group = group })
-            end,
-        })
-        -- Only scan existing windows on a reload or late activation.
-        if amount > 0 and (vim.v.vim_did_enter == 1 or vim.fn.winnr("$") > 1) then
-            for _, win in ipairs(api.nvim_list_wins()) do
-                apply(win)
-            end
-        end
-    end
-
-    -- Git's limit is measured in screen columns, including tabs and wide characters.
-    -- Tree-sitter can mark the whole subject as a heading, so add a window-local
-    -- prefix match. Vim's regexp engine updates it as the user types.
-    local function setup_commit()
-        local api = vim.api
-        local group = api.nvim_create_augroup("CelourCommit", { clear = true })
-        local limit = math.floor(tonumber(vim.g.gitcommit_summary_length) or 50)
-        if limit == 0 then
-            return
-        end
-        local prefix = limit < 0 and [[.\+]] or ([[\%(\%<]] .. (limit + 1) .. [[v.\)\+]])
-        local pattern = [[^\%1l\%([#;]\)\@!]] .. prefix
-        local windows = {}
-        local function clear(win)
-            local id = windows[win]
-            windows[win] = nil
-            if id and api.nvim_win_is_valid(win) then
-                pcall(vim.fn.matchdelete, id, win)
-            end
-        end
-        local watching = false
-        local function attach(buf)
-            if vim.bo[buf].filetype ~= "gitcommit" then
-                return
-            end
-            -- BufWinLeave only fires for the last view of a buffer.
-            if not watching then
-                watching = true
-                api.nvim_create_autocmd("BufWinEnter", {
-                    group = group,
-                    callback = function(ev)
-                        local win = api.nvim_get_current_win()
-                        if windows[win] and vim.bo[ev.buf].filetype ~= "gitcommit" then
-                            clear(win)
-                        end
-                    end,
-                })
-                api.nvim_create_autocmd("WinClosed", {
-                    group = group,
-                    callback = function(ev)
-                        windows[tonumber(ev.match)] = nil
-                    end,
-                })
-            end
-            api.nvim_clear_autocmds({ group = group, buffer = buf })
-            local function show(win)
-                if not windows[win] then
-                    windows[win] = vim.fn.matchadd("gitcommitSummary", pattern, -1, -1, { window = win })
-                end
-            end
-            api.nvim_create_autocmd({ "BufWinEnter", "WinEnter" }, {
-                group = group,
-                buffer = buf,
-                callback = function()
-                    show(api.nvim_get_current_win())
-                end,
-            })
-            api.nvim_create_autocmd("BufWinLeave", {
-                group = group,
-                buffer = buf,
-                callback = function()
-                    clear(api.nvim_get_current_win())
-                end,
-            })
-            api.nvim_create_autocmd("FileType", {
-                group = group,
-                buffer = buf,
-                callback = function()
-                    if vim.bo[buf].filetype == "gitcommit" then
-                        return
-                    end
-                    for _, win in ipairs(vim.fn.win_findbuf(buf)) do
-                        clear(win)
-                    end
-                    api.nvim_clear_autocmds({ group = group, buffer = buf })
-                end,
-            })
-            for _, win in ipairs(vim.fn.win_findbuf(buf)) do
-                show(win)
-            end
-        end
-        api.nvim_create_autocmd("FileType", {
-            group = group,
-            pattern = "gitcommit",
-            callback = function(ev)
-                attach(ev.buf)
-            end,
-        })
-        api.nvim_create_autocmd("ColorSchemePre", {
-            group = group,
-            once = true,
-            callback = function()
-                for win in pairs(windows) do
-                    clear(win)
-                end
-                api.nvim_clear_autocmds({ group = group })
-            end,
-        })
-        if vim.v.vim_did_enter == 1 then
-            for _, buf in ipairs(api.nvim_list_bufs()) do
-                if api.nvim_buf_is_loaded(buf) then
-                    attach(buf)
-                end
-            end
-        elseif vim.bo.filetype == "gitcommit" then
-            attach(api.nvim_get_current_buf())
-        end
     end
 
     function M.load()
@@ -1671,8 +1412,9 @@ local celour = (function()
         package.loaded["lualine.themes.celour"] = nil
         plugins(paint, link, p, palettes.icon_roles(vim.g.celour_variant))
         set_hl(0, "CelourDropbarCursor", { bg = p.drop_hover, blend = 100 })
-        setup_commit()
-        setup_glass()
+        set_hl(0, "CelourBufferStrip", { bg = p.tab_strip })
+        set_hl(0, "CelourBufferTab", { bg = p.raised })
+        set_hl(0, "CelourBufferActive", { bg = p.active_tab, sp = p.accent })
         for i, color in ipairs(p.terminal) do
             vim.g["terminal_color_" .. (i - 1)] = color
         end

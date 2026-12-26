@@ -38,6 +38,20 @@ local bundle = table.concat({
     "celour.load()",
 }, "\n\n")
 assert(not bundle:find("require%s*%("), "Unexpected dependency")
+-- The standalone build has the same color-only contract as the plugin.
+for _, token in ipairs({
+    "nvim_create_autocmd",
+    "nvim_create_augroup",
+    "nvim_set_option_value",
+    "vim.schedule",
+    "vim.fn.matchadd",
+    "vim.o.guicursor",
+    "debug.getinfo",
+    "vim.wo[",
+}) do
+    assert(not bundle:find(token, 1, true), "Editor behavior in colorscheme: " .. token)
+end
 assert(loadstring(bundle))
+
 vim.fn.mkdir("standalone/colors", "p")
 write("standalone/colors/celour.lua", bundle)
