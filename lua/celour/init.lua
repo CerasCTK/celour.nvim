@@ -240,6 +240,7 @@ function M.load()
     for name, tone in pairs({ Bad = "error", Cap = "warn", Rare = "info", Local = "subtle" }) do
         paint("Spell" .. name, nil, nil, "undercurl", tone)
     end
+    package.loaded["lualine.themes.celour"] = nil
     plugins(paint, link)
     setup_glass()
     for i, color in ipairs(p.terminal) do
