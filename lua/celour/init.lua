@@ -28,10 +28,7 @@ end
 local function setup_glass()
     local value = vim.g.celour_glass
     local amount = (value == nil or value == true) and 8 or tonumber(value)
-    if not amount or amount < 1 then
-        return
-    end
-    amount = math.min(100, math.floor(amount))
+    amount = math.max(0, math.min(100, math.floor(amount or 0)))
     local api = vim.api
     local group = api.nvim_create_augroup("CelourGlass", { clear = true })
     local previous, active = {}, true
@@ -68,18 +65,37 @@ local function setup_glass()
     api.nvim_create_autocmd("WinNew", {
         group = group,
         callback = function()
-            local win = api.nvim_get_current_win()
-            vim.schedule(function()
-                apply(win)
-            end)
+            -- Big letters have no filetype or dedicated highlights. Only style floats
+            -- opened directly by this renderer, before the picker waits for input.
+            local hint = package.loaded["window-picker.hints.floating-big-letter-hint"]
+            if type(hint) == "table" then
+                local caller = debug.getinfo(3, "f")
+                if caller and caller.func == hint._show_letter_in_window then
+                    -- WinNew runs before the scratch buffer receives its window defaults.
+                    api.nvim_set_option_value(
+                        "winhighlight",
+                        "Normal:CelourPickerLetter,NormalFloat:CelourPickerLetter,FloatBorder:CelourPickerBorder",
+                        { win = 0 }
+                    )
+                    return
+                end
+            end
+            if amount > 0 then
+                local win = api.nvim_get_current_win()
+                vim.schedule(function()
+                    apply(win)
+                end)
+            end
         end,
     })
-    api.nvim_create_autocmd("WinClosed", {
-        group = group,
-        callback = function(ev)
-            previous[tonumber(ev.match)] = nil
-        end,
-    })
+    if amount > 0 then
+        api.nvim_create_autocmd("WinClosed", {
+            group = group,
+            callback = function(ev)
+                previous[tonumber(ev.match)] = nil
+            end,
+        })
+    end
     api.nvim_create_autocmd("ColorSchemePre", {
         group = group,
         once = true,
@@ -94,7 +110,7 @@ local function setup_glass()
         end,
     })
     -- Only scan existing windows on a reload or late activation.
-    if vim.v.vim_did_enter == 1 or vim.fn.winnr("$") > 1 then
+    if amount > 0 and (vim.v.vim_did_enter == 1 or vim.fn.winnr("$") > 1) then
         for _, win in ipairs(api.nvim_list_wins()) do
             apply(win)
         end

@@ -64,6 +64,11 @@ return function(paint, link)
     paint("NeoTreeTabInactive", "muted", "panel")
     paint("NeoTreeTabSeparatorActive NeoTreeTabSeparatorInactive", "border", "panel")
 
+    paint("WindowPickerStatusLine WindowPickerWinBar", "bg", "accent", "bold")
+    paint("WindowPickerStatusLineNC WindowPickerWinBarNC", "bright", "selection", "bold")
+    paint("CelourPickerLetter", "accent", "float", "bold")
+    paint("CelourPickerBorder", "accent", "float")
+
     -- Snacks Explorer, buffers and Git status use the same picker windows.
     link("Pmenu", "SnacksNormal SnacksNormalNC SnacksPicker SnacksPickerBox SnacksPickerList SnacksPickerInput")
     link("NormalFloat", "SnacksPickerPreview")
