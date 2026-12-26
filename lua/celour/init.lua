@@ -54,7 +54,7 @@ function M.load(lualine_loader)
         end
     end
 
-    for _, name in ipairs({ "editor", "syntax", "git", "diagnostics" }) do
+    for _, name in ipairs({ "editor", "syntax", "semantic", "git", "diagnostics" }) do
         require("celour.highlights." .. name)(paint, link, p)
     end
     require("celour.integrations")(paint, link, p)

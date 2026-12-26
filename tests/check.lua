@@ -29,12 +29,12 @@ end
 
 local roles = {
     muted = "Comment LineNr",
-    fg = "Normal Identifier @lsp.type.variable",
+    fg = "Normal Identifier @variable",
     subtle = "PreProc",
     delimiter = "Delimiter @punctuation.bracket @punctuation.delimiter @constructor.lua",
-    accent = "Constant Macro @constant @constant.macro @function.macro @lsp.type.macro @lsp.type.enumMember @lsp.typemod.variable.readonly @lsp.typemod.property.readonly BlinkCmpKindEnumMember",
+    accent = "Constant Macro @constant @constant.macro @function.macro @lsp.type.macro @lsp.type.enumMember BlinkCmpKindEnumMember",
     type = "Type @type @lsp.type.class",
-    string = "String @string @lsp.type.string",
+    string = "String @string",
     special = "Special SpecialChar @string.regexp @string.escape @character.special @string.special @lsp.type.regexp",
     func = "Function @function.call @lsp.type.method BlinkCmpKindFunction",
     keyword = "Keyword @keyword",

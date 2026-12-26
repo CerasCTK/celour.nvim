@@ -111,6 +111,29 @@ factories["celour.highlights.git"] = function()
     end
 end
 
+factories["celour.highlights.semantic"] = function()
+    return function(paint, link)
+        -- Semantic tokens have higher priority than syntax. Leave ambiguous tokens
+        -- transparent so a variable cannot repaint a constant, builtin or function.
+        -- A readonly modifier alone does not distinguish const locals from constants.
+        paint("@lsp.type.variable @lsp.type.property @lsp.type.parameter")
+        paint("@lsp.type.operator @lsp.type.string @lsp.type.comment @lsp.type.decorator")
+
+        link(
+            "@type",
+            "@lsp.type.class @lsp.type.struct @lsp.type.type @lsp.type.enum @lsp.type.interface @lsp.type.typeParameter"
+        )
+        link("@module", "@lsp.type.namespace")
+        link("@function", "@lsp.type.function @lsp.type.method")
+        link("@constant", "@lsp.type.enumMember @lsp.type.macro @lsp.type.constant")
+        link("@keyword", "@lsp.type.keyword @lsp.type.modifier")
+        link("@number", "@lsp.type.number @lsp.type.boolean")
+        link("@string.regexp", "@lsp.type.regexp")
+        paint("@lsp.mod.deprecated", nil, nil, "strikethrough")
+        link("Comment", "@lsp.mod.unused")
+    end
+end
+
 factories["celour.highlights.syntax"] = function()
     return function(paint, link)
         paint("Comment", "muted", nil, "italic")
@@ -138,7 +161,7 @@ factories["celour.highlights.syntax"] = function()
         link("Delimiter", "@punctuation @punctuation.special @tag.delimiter @markup.list")
         link("String", "@string @string.special.path")
         link("Constant", "Macro @constant @constant.macro @function.macro")
-        link("Number", "@constant.builtin @number @number.float @boolean @lsp.type.number")
+        link("Number", "@constant.builtin @number @number.float @boolean")
         link(
             "SpecialChar",
             "@string.escape @character.special @string.regexp @string.regex @string.special @string.special.symbol"
@@ -150,25 +173,11 @@ factories["celour.highlights.syntax"] = function()
         end
         link("Underlined", "@markup.link @markup.link.url")
         paint("@markup.italic", "fg", nil, "italic")
-        paint("@markup.strikethrough @lsp.mod.deprecated", nil, nil, "strikethrough")
-        link(
-            "Type",
-            "@lsp.type.class @lsp.type.struct @lsp.type.type @lsp.type.namespace @lsp.type.enum @lsp.type.interface @lsp.type.typeParameter"
-        )
-        link("Function", "@lsp.type.function @lsp.type.method")
-        link("Identifier", "@lsp.type.variable @lsp.type.property")
-        link(
-            "Constant",
-            "@lsp.type.enumMember @lsp.type.macro @lsp.typemod.variable.readonly @lsp.typemod.property.readonly"
-        )
-        link("Keyword", "@lsp.type.keyword @lsp.type.modifier")
-        link("String", "@lsp.type.string")
-        link("Comment", "@lsp.type.comment")
-        link("Operator", "@operator @lsp.type.operator")
-        link("Special", "@lsp.type.regexp @lsp.type.decorator")
+        paint("@markup.strikethrough", nil, nil, "strikethrough")
+        link("Operator", "@operator")
         -- Lua table braces also receive the constructor capture.
         link("Delimiter", "@punctuation.bracket @punctuation.delimiter @constructor.lua")
-        link("Identifier", "@character @variable.parameter @variable.parameter.builtin @lsp.type.parameter")
+        link("Identifier", "@character @variable.parameter @variable.parameter.builtin")
         link("SpecialChar", "luaEscape cSpecial pythonEscape javaScriptSpecial")
         paint("LspInlayHint LspCodeLens", "muted", "panel")
         paint("LspReferenceRead LspReferenceText LspReferenceTarget", nil, "raised")
@@ -234,7 +243,7 @@ factories["celour"] = function()
             end
         end
 
-        for _, name in ipairs({ "editor", "syntax", "git", "diagnostics" }) do
+        for _, name in ipairs({ "editor", "syntax", "semantic", "git", "diagnostics" }) do
             require("celour.highlights." .. name)(paint, link, p)
         end
         require("celour.integrations")(paint, link, p)

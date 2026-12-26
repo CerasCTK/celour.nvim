@@ -86,6 +86,12 @@ Nhật Hoa dùng vàng kim cho tệp thêm mới, champagne cho tệp chưa theo
 
 Hải Mộc phối ngọc biển với xanh sóng, Tử Nguyệt dùng lan tím và tím lam, Trầm Mộc dùng rêu non và đồng đất, Sơn Trà dùng đào và hồng trà, Bắc Đẩu dùng băng lam và chàm. Mỗi biến thể khai báo màu Git riêng trong bảng `git` của từng chế độ. Các biểu tượng mini.icons dùng màu cú pháp của cùng bảng màu.
 
+## Semantic Tokens
+
+Celour giữ màu cú pháp bên dưới khi LSP trả về biến, tham số, thuộc tính, toán tử, chuỗi, chú thích hoặc decorator. Modifier `readonly` không tự đổi màu. Tên đã được cú pháp nhận diện là hằng số vẫn giữ màu nhấn. Tên chỉ được nhận diện là biến chỉ đọc có thể mang màu chữ thường. Enum member, macro, kiểu, hàm và phương thức dùng nhóm màu tương ứng với Tree-sitter.
+
+Các quy tắc trong `lua/celour/highlights/semantic.lua` được khai báo sẵn cho mọi bảng màu. Neovim tự áp dụng khi nhận token. Không cần cài thêm plugin, không cần gọi `setup()`. Khi thiếu parser, màu nền tảng phụ thuộc cú pháp hiện có của Neovim. Dùng `:Inspect` trên một tên để xem nhóm đang áp dụng.
+
 ## Gitsigns và statuscol
 
 Gitsigns dùng cùng màu thêm, sửa, xóa và chưa theo dõi với Neo-tree. Dòng hiện tại dùng dấu đậm. Preview hunk, diff từng từ, dòng ảo và blame dùng màu của biến thể hiện tại. Celour khai báo cả nhóm staged nhưng giữ nguyên tùy chọn `signs_staged_enable` của plugin.
@@ -183,6 +189,8 @@ Kiểm tra trong Neovim sạch từ thư mục gốc, thay `PACK` bằng thư m�
 ```sh
 nvim --clean -n -i NONE --headless -l tests/check.lua
 nvim --clean -n -i NONE --headless -l tests/session.lua standalone
+nvim --clean -n -i NONE --headless -l tests/semantic.lua
+nvim --clean -n -i NONE --headless -l tests/semantic.lua standalone
 nvim --clean -n -i NONE --headless -l tests/plugins.lua PACK
 nvim --clean -n -i NONE --headless -l tests/gutter.lua PACK
 nvim --clean -n -i NONE --headless -l tests/gutter.lua PACK standalone
