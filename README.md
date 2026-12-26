@@ -99,11 +99,11 @@ Restart Neovim to pick up edits, or use [live reload](#live-reload) while you wo
 | Name | `celour_variant` | What to expect |
 | --- | --- | --- |
 | Nhật Hoa · Corona | `corona` | Near-black, silver and champagne gold. The default. |
-| Hải Mộc · Ocean | `ocean` | Deep blue with sea-green strings and mint accents. |
-| Tử Nguyệt · Iris | `iris` | Violet shadows, lavender and orchid pink. |
-| Trầm Mộc · Moss | `moss` | Olive greens, warm amber and a cream light background. |
-| Sơn Trà · Camellia | `camellia` | Rose, peach and muted teal on warm neutrals. |
-| Bắc Đẩu · Polaris | `polaris` | Midnight blue, ice blue and a small touch of copper. |
+| Hải Mộc · Ocean | `ocean` | Deep blue with mint constants and sea-green strings. |
+| Tử Nguyệt · Iris | `iris` | Violet shadows, lavender functions and orchid constants. |
+| Trầm Mộc · Moss | `moss` | Fern green constants, olive keywords and muted jade functions. |
+| Sơn Trà · Camellia | `camellia` | Raspberry constants, peach functions and soft teal strings. |
+| Bắc Đẩu · Polaris | `polaris` | Glacial cyan constants, periwinkle keywords and a midnight blue background. |
 
 ## Switching themes
 
@@ -212,7 +212,7 @@ You can look up the individual groups in the [integration modules](lua/celour/in
 
 One thing that bothered me was watching half a file change color as soon as the language server started. Celour lets the underlying syntax highlight show through for variables, properties, parameters, operators, strings, comments and decorators.
 
-A `readonly` modifier alone won’t turn a local variable gold. A name Tree-sitter already recognizes as a constant keeps its color. Enum members and macros still get the accent. The exact result depends on the language server and the parser. Run `:Inspect` over a token to see what Neovim received.
+A `readonly` modifier alone won’t change the color of a local variable. A name Tree-sitter already recognizes as a constant keeps its color. Enum members and macros still get the accent. The exact result depends on the language server and the parser. Run `:Inspect` over a token to see what Neovim received.
 
 ## Troubleshooting
 

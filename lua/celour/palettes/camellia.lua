@@ -13,25 +13,25 @@ return {
         tab_strip = "#110C0E",
         active_tab = "#513737",
         statusline = "#2B1B1E",
-        menu = "#F2B79E",
-        folder = "#EBAE96",
+        menu = "#F4B5BC",
+        folder = "#EFA5A3",
 
         -- Text
         muted = "#B6A09B",
         subtle = "#C1ACA3",
         emphasis = "#F0DCD6",
         bright = "#FFEDE1",
-        accent = "#F5D28D",
+        accent = "#FF94AD",
         ui_accent = "#FFA4AF",
         cursor_number = "#FFA4AF",
 
         -- Syntax
-        keyword = "#EF9B9E",
-        func = "#FFB697",
+        keyword = "#E5ACB8",
+        func = "#FFB399",
         type = "#D8C0BC",
         string = "#ACD0C6",
-        number = "#DEB9AB",
-        special = "#F1D8AC",
+        number = "#D9B8D2",
+        special = "#FFD1CC",
         delimiter = "#B99F9C",
 
         -- Diagnostics
@@ -70,25 +70,25 @@ return {
         tab_strip = "#FCF7F2",
         active_tab = "#D8BFB9",
         statusline = "#F0E2DB",
-        menu = "#73352D",
-        folder = "#7B3823",
+        menu = "#812F49",
+        folder = "#883547",
 
         -- Text
         muted = "#5B4847",
         subtle = "#534444",
         emphasis = "#342021",
         bright = "#2B1518",
-        accent = "#6D410A",
+        accent = "#9B1042",
         ui_accent = "#912B43",
         cursor_number = "#912B43",
 
         -- Syntax
-        keyword = "#8B273E",
-        func = "#853519",
+        keyword = "#73394F",
+        func = "#843620",
         type = "#553D3F",
         string = "#20514B",
-        number = "#614044",
-        special = "#674416",
+        number = "#64395D",
+        special = "#722D36",
         delimiter = "#594845",
 
         -- Diagnostics

@@ -13,6 +13,6 @@ return function(paint, link, p)
     paint("DropBarCurrentContextIcon DropBarHover", "ui_accent", "focus", "bold")
     paint("DropBarPreview", nil, "focus")
     paint("DropBarFzfMatch DropBarIconUIPickPivot", "ui_accent", nil, "bold")
-    link("Constant", "DropBarIconKindEnumMember")
+    link("Constant", "DropBarIconKindConstant DropBarIconKindEnumMember")
     vim.api.nvim_set_hl(0, "CelourDropbarCursor", { bg = p.drop_hover, blend = 100 })
 end

@@ -32,7 +32,9 @@ local roles = {
     fg = "Normal Identifier @variable",
     subtle = "PreProc",
     delimiter = "Delimiter @punctuation.bracket @punctuation.delimiter @constructor.lua",
-    accent = "Constant Macro @constant @constant.macro @function.macro @lsp.type.macro @lsp.type.enumMember BlinkCmpKindEnumMember",
+    accent = "Constant Macro @constant @constant.macro @function.macro @lsp.type.macro @lsp.type.constant"
+        .. " @lsp.type.enumMember BlinkCmpKindConstant BlinkCmpKindEnumMember CmpItemKindConstant"
+        .. " CmpItemKindEnumMember DropBarIconKindConstant DropBarIconKindEnumMember NavicIconsConstant NavicIconsEnumMember",
     type = "Type @type @lsp.type.class",
     string = "String @string",
     special = "Special SpecialChar @string.regexp @string.escape @character.special @string.special @lsp.type.regexp",
@@ -325,10 +327,25 @@ for _, mode in ipairs({ "dark", "light" }) do
         assert(r < g and (role == "accent" or role == "string") == (g > b), role)
     end
 end
+-- Gold belongs to Corona. Compare channels so small palette adjustments are fine.
+local function check_constant(key, hex)
+    local r, g, b = tonumber(hex:sub(2, 3), 16), tonumber(hex:sub(4, 5), 16), tonumber(hex:sub(6), 16)
+    local hues = {
+        corona = r > g and g > b,
+        ocean = g > b and b > r,
+        iris = math.min(r, b) > g,
+        moss = g > r and g > b,
+        camellia = r > b and b > g,
+        polaris = b > g and g > r,
+    }
+    assert(hues[key] ~= false, key .. " constant " .. hex)
+end
+
 local signatures = {}
 for key in pairs(palettes.profiles) do
     for _, mode in ipairs({ "dark", "light" }) do
         local p = palettes.get(mode, key)
+        check_constant(key, p.accent)
         local signature = table.concat({ p.bg, p.fg, p.accent, p.string, p.func, p.keyword })
         assert(not signatures[signature], "Duplicate colors: " .. key)
         signatures[signature] = true

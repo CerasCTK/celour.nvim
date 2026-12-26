@@ -21,16 +21,16 @@ return {
         subtle = "#BBAECD",
         emphasis = "#E8E0F5",
         bright = "#F4EDFF",
-        accent = "#F0ADDC",
+        accent = "#F1A1E5",
         ui_accent = "#C9A6FF",
         cursor_number = "#C9A6FF",
 
         -- Syntax
-        keyword = "#BCA0F5",
-        func = "#D7BBFF",
+        keyword = "#B59FF6",
+        func = "#DBB9FF",
         type = "#C5BDE4",
-        string = "#C5C9EF",
-        number = "#E6BDD7",
+        string = "#B8CBF7",
+        number = "#E5BECF",
         special = "#DDD0FF",
         delimiter = "#B2A7C7",
 
@@ -78,16 +78,16 @@ return {
         subtle = "#4C4059",
         emphasis = "#281C36",
         bright = "#21162C",
-        accent = "#81305E",
+        accent = "#7E2576",
         ui_accent = "#622F91",
         cursor_number = "#622F91",
 
         -- Syntax
-        keyword = "#663C8D",
+        keyword = "#5C3E94",
         func = "#562189",
         type = "#4F3A6B",
-        string = "#364A78",
-        number = "#683E61",
+        string = "#304A7C",
+        number = "#693954",
         special = "#5A3E72",
         delimiter = "#554B63",
 

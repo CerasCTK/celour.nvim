@@ -12,6 +12,7 @@ api.nvim_buf_set_lines(0, 0, -1, false, {
     "auto c = nullptr;",
     'auto s = "NULL";',
     "// NULL",
+    "const int MAX_SIZE = 42;",
 })
 vim.treesitter.start(0, "cpp")
 vim.treesitter.get_parser():parse()
@@ -29,6 +30,7 @@ for _, key in ipairs({ "corona", "ocean", "iris", "moss", "camellia", "polaris" 
         vim.cmd("redraw!")
         assert(cell(0, 9) == fg("Macro") and cell(1, 9) == fg("Macro"))
         assert(cell(2, 9) == fg("Number"))
+        assert(cell(5, 0) == fg("Keyword") and cell(5, 10) == fg("Constant"), key .. " " .. mode)
         assert(cell(3, 10) == fg("String") and cell(4, 3) == fg("Comment"))
     end
 end

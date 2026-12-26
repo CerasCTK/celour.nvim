@@ -21,17 +21,17 @@ return {
         subtle = "#C2BDA0",
         emphasis = "#ECE1BC",
         bright = "#F5EDD5",
-        accent = "#F3C77C",
+        accent = "#A2DD82",
         ui_accent = "#B9D77B",
         cursor_number = "#B9D77B",
 
         -- Syntax
-        keyword = "#B4D675",
-        func = "#96D6C0",
-        type = "#CED1AA",
-        string = "#D5D5A3",
+        keyword = "#C6CE82",
+        func = "#8ED2B5",
+        type = "#CAD2B3",
+        string = "#DED6AC",
         number = "#E5B18D",
-        special = "#C9E2AD",
+        special = "#C7E8B8",
         delimiter = "#B7B092",
 
         -- Diagnostics
@@ -78,17 +78,17 @@ return {
         subtle = "#484631",
         emphasis = "#2C2C1A",
         bright = "#1D2114",
-        accent = "#734004",
+        accent = "#1D5722",
         ui_accent = "#395516",
         cursor_number = "#395516",
 
         -- Syntax
-        keyword = "#35500E",
+        keyword = "#4D501B",
         func = "#104D40",
-        type = "#434928",
-        string = "#4C5018",
+        type = "#3B4B37",
+        string = "#544A29",
         number = "#663C25",
-        special = "#354F24",
+        special = "#264337",
         delimiter = "#514E35",
 
         -- Diagnostics

@@ -370,7 +370,7 @@ factories["celour.integrations.dropbar"] = function()
         paint("DropBarCurrentContextIcon DropBarHover", "ui_accent", "focus", "bold")
         paint("DropBarPreview", nil, "focus")
         paint("DropBarFzfMatch DropBarIconUIPickPivot", "ui_accent", nil, "bold")
-        link("Constant", "DropBarIconKindEnumMember")
+        link("Constant", "DropBarIconKindConstant DropBarIconKindEnumMember")
         vim.api.nvim_set_hl(0, "CelourDropbarCursor", { bg = p.drop_hover, blend = 100 })
     end
 end
@@ -756,25 +756,25 @@ factories["celour.palettes.camellia"] = function()
             tab_strip = "#110C0E",
             active_tab = "#513737",
             statusline = "#2B1B1E",
-            menu = "#F2B79E",
-            folder = "#EBAE96",
+            menu = "#F4B5BC",
+            folder = "#EFA5A3",
 
             -- Text
             muted = "#B6A09B",
             subtle = "#C1ACA3",
             emphasis = "#F0DCD6",
             bright = "#FFEDE1",
-            accent = "#F5D28D",
+            accent = "#FF94AD",
             ui_accent = "#FFA4AF",
             cursor_number = "#FFA4AF",
 
             -- Syntax
-            keyword = "#EF9B9E",
-            func = "#FFB697",
+            keyword = "#E5ACB8",
+            func = "#FFB399",
             type = "#D8C0BC",
             string = "#ACD0C6",
-            number = "#DEB9AB",
-            special = "#F1D8AC",
+            number = "#D9B8D2",
+            special = "#FFD1CC",
             delimiter = "#B99F9C",
 
             -- Diagnostics
@@ -813,25 +813,25 @@ factories["celour.palettes.camellia"] = function()
             tab_strip = "#FCF7F2",
             active_tab = "#D8BFB9",
             statusline = "#F0E2DB",
-            menu = "#73352D",
-            folder = "#7B3823",
+            menu = "#812F49",
+            folder = "#883547",
 
             -- Text
             muted = "#5B4847",
             subtle = "#534444",
             emphasis = "#342021",
             bright = "#2B1518",
-            accent = "#6D410A",
+            accent = "#9B1042",
             ui_accent = "#912B43",
             cursor_number = "#912B43",
 
             -- Syntax
-            keyword = "#8B273E",
-            func = "#853519",
+            keyword = "#73394F",
+            func = "#843620",
             type = "#553D3F",
             string = "#20514B",
-            number = "#614044",
-            special = "#674416",
+            number = "#64395D",
+            special = "#722D36",
             delimiter = "#594845",
 
             -- Diagnostics
@@ -1092,16 +1092,16 @@ factories["celour.palettes.iris"] = function()
             subtle = "#BBAECD",
             emphasis = "#E8E0F5",
             bright = "#F4EDFF",
-            accent = "#F0ADDC",
+            accent = "#F1A1E5",
             ui_accent = "#C9A6FF",
             cursor_number = "#C9A6FF",
 
             -- Syntax
-            keyword = "#BCA0F5",
-            func = "#D7BBFF",
+            keyword = "#B59FF6",
+            func = "#DBB9FF",
             type = "#C5BDE4",
-            string = "#C5C9EF",
-            number = "#E6BDD7",
+            string = "#B8CBF7",
+            number = "#E5BECF",
             special = "#DDD0FF",
             delimiter = "#B2A7C7",
 
@@ -1149,16 +1149,16 @@ factories["celour.palettes.iris"] = function()
             subtle = "#4C4059",
             emphasis = "#281C36",
             bright = "#21162C",
-            accent = "#81305E",
+            accent = "#7E2576",
             ui_accent = "#622F91",
             cursor_number = "#622F91",
 
             -- Syntax
-            keyword = "#663C8D",
+            keyword = "#5C3E94",
             func = "#562189",
             type = "#4F3A6B",
-            string = "#364A78",
-            number = "#683E61",
+            string = "#304A7C",
+            number = "#693954",
             special = "#5A3E72",
             delimiter = "#554B63",
 
@@ -1212,17 +1212,17 @@ factories["celour.palettes.moss"] = function()
             subtle = "#C2BDA0",
             emphasis = "#ECE1BC",
             bright = "#F5EDD5",
-            accent = "#F3C77C",
+            accent = "#A2DD82",
             ui_accent = "#B9D77B",
             cursor_number = "#B9D77B",
 
             -- Syntax
-            keyword = "#B4D675",
-            func = "#96D6C0",
-            type = "#CED1AA",
-            string = "#D5D5A3",
+            keyword = "#C6CE82",
+            func = "#8ED2B5",
+            type = "#CAD2B3",
+            string = "#DED6AC",
             number = "#E5B18D",
-            special = "#C9E2AD",
+            special = "#C7E8B8",
             delimiter = "#B7B092",
 
             -- Diagnostics
@@ -1269,17 +1269,17 @@ factories["celour.palettes.moss"] = function()
             subtle = "#484631",
             emphasis = "#2C2C1A",
             bright = "#1D2114",
-            accent = "#734004",
+            accent = "#1D5722",
             ui_accent = "#395516",
             cursor_number = "#395516",
 
             -- Syntax
-            keyword = "#35500E",
+            keyword = "#4D501B",
             func = "#104D40",
-            type = "#434928",
-            string = "#4C5018",
+            type = "#3B4B37",
+            string = "#544A29",
             number = "#663C25",
-            special = "#354F24",
+            special = "#264337",
             delimiter = "#514E35",
 
             -- Diagnostics
@@ -1332,17 +1332,17 @@ factories["celour.palettes.ocean"] = function()
             subtle = "#A6B5BC",
             emphasis = "#DCE5E8",
             bright = "#E3ECEF",
-            accent = "#99D5A4",
+            accent = "#74DBB1",
             ui_accent = "#75CBF2",
             cursor_number = "#75CBF2",
 
             -- Syntax
             keyword = "#95BFE0",
-            func = "#84BEE7",
+            func = "#79C5F2",
             type = "#BCCCD4",
-            string = "#A2CA99",
+            string = "#AFCE98",
             number = "#B2C5CF",
-            special = "#B2D9EE",
+            special = "#B2E1E1",
             delimiter = "#9BAFB8",
 
             -- Diagnostics
@@ -1389,15 +1389,15 @@ factories["celour.palettes.ocean"] = function()
             subtle = "#394B51",
             emphasis = "#172E39",
             bright = "#11262D",
-            accent = "#095637",
+            accent = "#005B40",
             ui_accent = "#075379",
             cursor_number = "#075379",
 
             -- Syntax
-            keyword = "#24506C",
-            func = "#084D78",
+            keyword = "#23516F",
+            func = "#004A80",
             type = "#304957",
-            string = "#34531E",
+            string = "#43531F",
             number = "#3B4D57",
             special = "#085064",
             delimiter = "#42535B",
@@ -1452,17 +1452,17 @@ factories["celour.palettes.polaris"] = function()
             subtle = "#ADBCD1",
             emphasis = "#DAE6F0",
             bright = "#F1F6FB",
-            accent = "#FFC39A",
+            accent = "#69E2F3",
             ui_accent = "#88DFEB",
             cursor_number = "#88DFEB",
 
             -- Syntax
-            keyword = "#A3AFF8",
-            func = "#96C8FF",
+            keyword = "#B1AEFA",
+            func = "#93C4FF",
             type = "#B6C7E1",
-            string = "#9BD5E0",
-            number = "#C9D3F6",
-            special = "#B9E8FC",
+            string = "#B2D1DB",
+            number = "#D1C6EE",
+            special = "#C0E7FF",
             delimiter = "#A2B2CB",
 
             -- Diagnostics
@@ -1509,17 +1509,17 @@ factories["celour.palettes.polaris"] = function()
             subtle = "#384965",
             emphasis = "#182943",
             bright = "#101E35",
-            accent = "#7D3919",
+            accent = "#00546D",
             ui_accent = "#075969",
             cursor_number = "#075969",
 
             -- Syntax
-            keyword = "#3A4186",
+            keyword = "#3F3C89",
             func = "#104B83",
             type = "#354B67",
-            string = "#16525B",
-            number = "#39476B",
-            special = "#164B68",
+            string = "#274F46",
+            number = "#513D6A",
+            special = "#293965",
             delimiter = "#3D4E68",
 
             -- Diagnostics
