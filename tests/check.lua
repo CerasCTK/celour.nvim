@@ -162,7 +162,7 @@ end
 
 local function check(key, mode)
     local p = palettes.get(mode, key)
-    local git = palettes.git(mode, key, p)
+    local git = p.git
     local seen_git = {}
     for role, hex in pairs(git) do
         local name = role:gsub("^%l", string.upper)
@@ -286,55 +286,4 @@ vim.g.celour_variant = nil
 vim.cmd.colorscheme("celour")
 assert(hl("Constant").fg == 0xE6C377 and hl("Number").fg == 0xBFB9AC)
 
--- Loading a palette must not change editor behavior, even on reload.
-local api = vim.api
-local function snapshot()
-    local ids = {}
-    for _, event in ipairs({
-        "WinEnter",
-        "WinLeave",
-        "WinNew",
-        "WinClosed",
-        "BufEnter",
-        "BufLeave",
-        "FileType",
-        "ColorScheme",
-        "ColorSchemePre",
-        "OptionSet",
-        "VimEnter",
-        "BufWinEnter",
-        "BufWinLeave",
-    }) do
-        for _, rule in ipairs(api.nvim_get_autocmds({ event = event })) do
-            if (rule.group_name or ""):match("^Celour") then
-                ids[#ids + 1] = rule.id
-            end
-        end
-    end
-    assert(#ids == 0, "Celour installed event handlers")
-    return { vim.o.guicursor, vim.wo.winblend, vim.wo.winhighlight, vim.fn.getmatches() }
-end
-vim.bo.filetype = "gitcommit"
-local before = snapshot()
-vim.cmd.colorscheme("celour")
-assert(vim.deep_equal(before, snapshot()))
-assert(hl("CelourDropbarCursor").blend == 100)
-assert(hl("CelourBufferActive").sp == hl("Constant").fg)
-assert(hl("CelourBufferActive").bg ~= hl("CelourBufferTab").bg)
-assert(hl("CelourBufferStrip").bg ~= hl("CelourBufferTab").bg)
-local win = api.nvim_open_win(api.nvim_create_buf(false, true), true, {
-    relative = "editor",
-    row = 1,
-    col = 1,
-    width = 12,
-    height = 2,
-    style = "minimal",
-})
-vim.wo[win].winhighlight = "Normal:BlinkCmpDoc"
-api.nvim_set_option_value("winblend", 3, { win = win, scope = "local" })
-vim.bo.filetype = "dropbar_menu"
-before = snapshot()
-vim.cmd.colorscheme("celour")
-vim.wait(20)
-assert(vim.deep_equal(before, snapshot()) and vim.wo.winblend == 3)
-api.nvim_win_close(win, true)
+dofile("tests/session.lua")

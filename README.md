@@ -80,9 +80,7 @@ Trong Neovim, sau khi đã nạp Celour, dùng một trong các lệnh sau để
 
 ## Git commit, Neo-tree và window-picker
 
-Celour định nghĩa màu và kiểu chữ. Neovim xác định vùng tiêu đề qua cú pháp `gitcommit` và tùy chọn `vim.g.gitcommit_summary_length`. Khi dùng Tree-sitter, độ dài vùng in đậm phụ thuộc truy vấn hoặc cấu hình của trình soạn thảo.
-
-Neo-tree tự nhận màu. Với window-picker, statusline và winbar có nhóm riêng. Kiểu `floating-big-letter` dùng màu cửa sổ nổi trừ khi cấu hình người dùng ánh xạ chữ và viền sang `CelourPickerLetter` và `CelourPickerBorder`.
+Celour tô đậm phần đầu tiêu đề Git theo `vim.g.gitcommit_summary_length` (mặc định 50 cột, 0 để tắt). Neo-tree tự nhận màu. Window Picker giữ nguyên `hint = "floating-big-letter"`. Celour nhận diện hàm vẽ của plugin khi tạo cửa sổ. Nếu plugin đổi hàm này, cửa sổ sẽ dùng màu nổi thông thường.
 
 Nhật Hoa dùng vàng kim cho tệp thêm mới, champagne cho tệp chưa theo dõi và các sắc bạc cho tệp đổi tên, đã xóa hoặc bị bỏ qua. Xung đột có màu vàng đậm nét. Neo-tree chọn nhóm màu cho tên tệp và biểu tượng Git riêng biệt nên một tệp xung đột có thể mang màu sửa đổi và biểu tượng xung đột.
 
@@ -90,9 +88,23 @@ Hải Mộc phối ngọc biển với xanh sóng, Tử Nguyệt dùng lan tím 
 
 ## Cửa sổ nổi, Explorer và Git
 
-Theme chỉ đặt màu nền, viền và vùng chọn. Hiệu ứng Glass trong preview là mô phỏng. Cấu hình `winblend` trong Neovim hoặc plugin nếu muốn dùng hiệu ứng này. Với Blink, dùng `winblend = 0` và `border = "rounded"` cho menu và tài liệu nếu muốn nền đặc, viền bo góc.
+Khi dùng `:colorscheme celour`, Glass mặc định ở mức 8 cho cửa sổ LSP và Snacks được nhận diện. Blink dùng nền đặc để tránh chữ phía sau xuyên qua. Plugin quyết định kiểu viền. Glass dùng `winblend`, hiệu ứng nhòe trong preview chỉ là mô phỏng.
 
-Dropbar có nhóm màu riêng cho menu, biểu tượng và vùng xem trước. `CelourDropbarCursor` cung cấp màu con trỏ trong suốt cho cấu hình tùy chọn. Các nhóm `CelourBufferStrip`, `CelourBufferTab` và `CelourBufferActive` cung cấp màu nền và màu gạch chân cho bufferline. Theme không đặt `guicursor`, đăng ký autocmd hoặc thay đổi cấu hình plugin.
+Dropbar dùng con trỏ mảnh trong menu. Bufferline giữ kiểu phân cách nghiêng và đường gạch chân đã chọn trong plugin. Celour tôn trọng `themable = false` và cấu hình highlight riêng của Bufferline.
+
+Khi chuyển bằng `:colorscheme default` hoặc một theme khác, Celour gỡ autocmd, xóa phần đánh dấu tiêu đề Git và hoàn tác thiết lập tạm thời. Màu highlight sau đó do theme mới và plugin quản lý. Lựa chọn đã đặt trong cấu hình cá nhân vẫn được giữ. Không cần nạp script giao diện riêng.
+
+Để tắt từng hiệu ứng, đặt các tùy chọn mong muốn trước khi nạp Celour. Bỏ qua phần này để dùng mặc định.
+
+```lua
+vim.g.celour_glass = 0
+vim.g.celour_integrations = {
+    gitcommit = false,
+    dropbar_cursor = false,
+    bufferline = false,
+    window_picker = false,
+}
+```
 
 Snacks Explorer dùng chung các nhóm SnacksPicker với danh sách buffer và Git. Đặt `git_status = true` trong tùy chọn picker Explorer nếu muốn hiển thị trạng thái Git. Màu cho diff gốc, GitSigns, mini.diff và Snacks được tạo từ cùng bảng màu. Celour không tự chạy Git hoặc cài plugin.
 
@@ -111,10 +123,10 @@ Dành cho người chỉnh mã nguồn. Thay đường dẫn ví dụ bằng đ�
 dofile("/path/to/celour/live.lua")
 ```
 
-Chỉ dùng với thư mục mã nguồn bạn tin cậy. Neovim sẽ chạy lại mã Lua khi bạn lưu, kể cả từ trình soạn thảo khác. Mặc định dùng nền tối. Dùng `:set background=light` để chuyển sáng. Nếu đã chép bản một tệp, bạn có thể giữ nó làm dự phòng vì đường dẫn mã nguồn được ưu tiên.
+Chỉ dùng với thư mục mã nguồn bạn tin cậy. Neovim sẽ chạy lại mã Lua khi bạn lưu, kể cả từ trình soạn thảo khác. Live reload giữ nguyên chế độ nền đang dùng. Dùng `:set background=light` để chuyển sáng. Nếu đã chép bản một tệp, bạn có thể giữ nó làm dự phòng vì đường dẫn mã nguồn được ưu tiên.
 
-- Thêm bảng màu bằng cách sao chép `lua/celour/ocean.lua` sang một module mới, sửa đủ hai bảng `dark` và `light` rồi đăng ký `label` và `module` trong `lua/celour/palettes.lua`. Chạy `nvim --clean -n -i NONE --headless -l standalone/build.lua` từ gốc Celour để tạo lại bản một tệp.
-- Sửa ánh xạ trong `lua/celour/init.lua`, `lua/celour/plugins.lua` hoặc `lua/lualine/themes/celour.lua`. Trình nạp `colors/celour.lua` cũng được theo dõi.
+- Thêm bảng màu bằng cách sao chép `lua/celour/palettes/ocean.lua` sang một module mới, sửa đủ hai bảng `dark` và `light` rồi đăng ký `label` và `module` trong `lua/celour/palettes/init.lua`. Chạy `nvim --clean -n -i NONE --headless -l standalone/build.lua` từ gốc Celour để tạo lại bản một tệp.
+- Sửa ánh xạ trong `lua/celour/init.lua`, `lua/celour/integrations/` hoặc `lua/lualine/themes/celour.lua`. Trình nạp `colors/celour.lua` cũng được theo dõi.
 - Khi chuyển sang theme khác, thao tác lưu không ép Neovim đổi lại Celour. Dùng `:colorscheme celour` để quay lại.
 - Không chỉnh bản tự sinh `standalone/colors/celour.lua` nếu dùng chế độ này. Bản đóng gói không tự tạo lại. Nếu sửa live.lua, nạp lại bằng dofile hoặc khởi động lại Neovim.
 
@@ -142,16 +154,39 @@ nvim --clean -n -i NONE --cmd "set runtimepath^=." --cmd "set termguicolors back
 
 
 
-Nếu cài lualine, đặt `options.theme = "celour"` trong cấu hình lualine. Có thể cần nạp lại lualine nếu nó lưu bảng màu cũ. Terminal tích hợp nhận bảng ANSI khi tạo phiên mới. Theme không chỉnh phông, độ sáng hay thiết lập terminal ngoài.
+Với lualine, giữ `options.theme = "auto"` để plugin chọn màu theo colorscheme hiện tại. Nếu tự viết hàm chọn theme, chỉ trả về màu Celour khi `vim.g.colors_name == "celour"`. Terminal tích hợp nhận bảng ANSI khi tạo phiên mới. Theme không chỉnh phông, độ sáng hay thiết lập terminal ngoài.
+
+## Cấu trúc dự án
+
+| Đường dẫn | Nội dung |
+| --- | --- |
+| `colors/celour.lua` | Điểm vào của Neovim |
+| `lua/celour/palettes/` | Mỗi bảng màu có một module. `init.lua` đăng ký tên và module. |
+| `lua/celour/highlights/` | Giao diện Neovim, cú pháp, Tree-sitter, LSP, Git và chẩn đoán |
+| `lua/celour/integrations/` | Màu theo plugin. Thêm module và đăng ký trong `init.lua`. |
+| `lua/celour/runtime/` | Hiệu ứng tạm thời. Đăng ký dọn dẹp bằng `state:on_stop()`. |
+| `lua/lualine/themes/celour.lua` | Theme do lualine tự tìm |
+| `standalone/build.lua` | Tạo bản một tệp và cập nhật dữ liệu preview |
 
 ## Phạm vi hỗ trợ
 
-Xem `lua/celour/plugins.lua` để biết các nhóm highlight được khai báo.
+Noice và nvim-notify có nhóm màu cho dòng lệnh, thông báo và tiến trình LSP. NUI dùng nhóm màu gốc của cửa sổ nổi. Friendly-snippets hiển thị qua Blink. Plenary, nvim-autopairs và nvim-treesitter-textobjects không cần theme riêng. Celour không gọi `setup()` của plugin. Khi dùng mini.icons, biểu tượng nhận bảng màu Celour. Nếu chuyển sang nvim-web-devicons, plugin đó tự quản lý màu biểu tượng.
+
+Kiểm tra trong Neovim sạch từ thư mục gốc, thay `PACK` bằng thư mục chứa các plugin đã cài.
+
+```sh
+nvim --clean -n -i NONE --headless -l tests/check.lua
+nvim --clean -n -i NONE --headless -l tests/session.lua standalone
+nvim --clean -n -i NONE --headless -l tests/plugins.lua PACK
+nvim --clean -n -i NONE --headless -l tests/bufferline.lua PACK/bufferline.nvim PACK/mini.icons
+```
+
+Xem `lua/celour/integrations/` để biết các nhóm highlight được khai báo.
 
 - Tree-sitter, context, UndoTree, Oil, Neo-tree, nvim-tree, Telescope, Snacks, mini.files/pick, Flash, Leap, hlslens, Spectre, grug-far, bookmarks, Quickfix, bqf, quicker, Trouble
 - LSP, semantic tokens, diagnostics, Mason, completion gốc, blink.cmp, nvim-cmp, snippet, LuaSnip. Giữ nguyên màu mẫu do plugin chọn màu cung cấp
 - diff gốc, GitSigns, mini.diff, Diffview, terminal, Overseer, Neotest, DAP, dap-ui, virtual text, render-markdown, TeX/VimTeX
-- gutter, IBL, mini.indentscope, TODO, illuminate, notify, Fidget, Snacks, bufferline, lualine, mini.statusline/tabline/icons, which-key, Noice, Alpha, dashboard, mini.starter
+- gutter, IBL, mini.indentscope, TODO, illuminate, notify, Snacks, bufferline, lualine, mini.statusline/tabline/icons, which-key, Noice, Alpha, dashboard, mini.starter
 - MatchParen, chọn vùng, Neogen, Flash, Leap, Hop
 
 Các plugin chỉ thay đổi hành vi như textobjects, mini.deps, persistence, neoscroll, mini.animate, none-ls hay tự đóng ngoặc dùng giao diện gốc khi có. Theme không điều khiển trình duyệt, PDF, biểu tượng tự tô màu hoặc plugin ghi đè highlight. Dùng `:Inspect` và `:verbose highlight TênNhóm` khi cần kiểm tra. Chưa thử trực tiếp từng plugin.

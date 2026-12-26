@@ -39,6 +39,7 @@ for key in pairs(require("celour.palettes").profiles) do
                 api.nvim_eval_statusline(vim.o.tabline, { use_tabline = true, highlights = true, maxwidth = 180 })
             assert(line.str:find("", 1, true), "Missing slant separators")
             local fill, selected = hl("Fill").bg, hl("BufferSelected")
+            assert(selected.bg == api.nvim_get_hl(0, { name = "CelourBufferActive" }).bg)
             assert(selected.underline and selected.sp)
             assert(hl("SeparatorSelected").fg == fill)
             assert(hl("SeparatorSelected").bg == selected.bg)
@@ -51,3 +52,8 @@ for key in pairs(require("celour.palettes").profiles) do
         end
     end
 end
+
+vim.cmd.colorscheme("default")
+assert(require("bufferline.config").get().options.separator_style == "slant")
+assert(not package.loaded["celour.session"])
+assert(require("bufferline.config").get().highlights.buffer_selected.default ~= false)

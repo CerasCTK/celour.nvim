@@ -1,43 +1,20 @@
 -- Load this trusted checkout directly from init.lua with dofile().
-local root = vim.fs.dirname(vim.fs.normalize(debug.getinfo(1, "S").source:sub(2)))
+local root = vim.fs.dirname(vim.fs.normalize(vim.fn.fnamemodify(debug.getinfo(1, "S").source:sub(2), ":p")))
 local uv = vim.uv or vim.loop
-local files = {
-    ["colors"] = { ["celour.lua"] = true },
-    ["lua/celour"] = { ["init.lua"] = true, ["plugins.lua"] = true, ["palettes.lua"] = true },
-    ["lua/lualine/themes"] = { ["celour.lua"] = true },
-}
-local modules = {
-    "celour.plugins",
-    "celour.palettes",
-    "celour",
-    "lualine.themes.celour",
-}
-
-local function track_profiles()
-    for _, profile in pairs(require("celour.palettes").profiles) do
-        if profile.module then
-            files["lua/celour"][profile.module:match("[^.]+$") .. ".lua"] = profile.module
-        end
-    end
-end
-
+local files = { colors = true }
 local function reload()
-    -- Validate before clearing the active colorscheme.
-    for dir, names in pairs(files) do
-        for name in pairs(names) do
-            assert(loadfile(root .. "/" .. dir .. "/" .. name))
-        end
+    local modules = {}
+    assert(loadfile(root .. "/colors/celour.lua"))
+    for _, path in ipairs(vim.fn.globpath(root, "lua/**/*.lua", false, true)) do
+        assert(loadfile(path))
+        local rel = vim.fs.normalize(path):sub(#root + 2)
+        files[vim.fs.dirname(rel)] = true
+        local name = rel:sub(5, -5):gsub("/", "."):gsub("%.init$", "")
+        modules[name] = true
     end
-    for name, module in pairs(files["lua/celour"]) do
-        if type(module) == "string" then
-            package.loaded[module] = nil
-            files["lua/celour"][name] = nil
-        end
-    end
-    for _, name in ipairs(modules) do
+    for name in pairs(modules) do
         package.loaded[name] = nil
     end
-    track_profiles()
     if vim.g.colors_name == "celour" then
         vim.cmd.colorscheme("celour")
     end
@@ -49,15 +26,10 @@ if previous then
 end
 vim.opt.runtimepath:remove(root)
 vim.opt.runtimepath:prepend(root)
-vim.opt.termguicolors = true
+reload()
 if vim.g.colors_name ~= "celour" then
-    vim.o.background = "dark"
     vim.cmd.colorscheme("celour")
-else
-    reload()
 end
-
-track_profiles()
 
 local handles, generation, stopped = {}, 0, false
 local function stop()
@@ -75,7 +47,7 @@ vim.api.nvim_create_autocmd("VimLeavePre", {
 })
 
 -- Watch directories so an editor can replace a file by renaming it on save.
-for dir, names in pairs(files) do
+for dir in pairs(files) do
     local watcher = assert(uv.new_fs_event())
     handles[#handles + 1] = watcher
     local ok, reason = watcher:start(
@@ -88,7 +60,7 @@ for dir, names in pairs(files) do
             if err then
                 return vim.notify(tostring(err), vim.log.levels.WARN)
             end
-            if file and not names[file:lower()] then
+            if file and not file:lower():match("%.lua$") then
                 return
             end
             generation = generation + 1

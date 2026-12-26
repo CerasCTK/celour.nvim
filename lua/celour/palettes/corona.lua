@@ -39,6 +39,16 @@ return {
         info = "#C2C2C2",
         hint = "#99C3A8",
 
+        git = {
+            added = "#E6C377",
+            modified = "#CFAC72",
+            deleted = "#AFAFAF",
+            renamed = "#E5E5E5",
+            untracked = "#D6C39A",
+            ignored = "#969696",
+            conflict = "#FFDB89",
+        },
+
         -- ANSI 0–7, then their bright counterparts.
         terminal = {
             "#717171", "#E19D99", "#99C3A8", "#D6B67F", "#C2C2C2", "#CBCBCB", "#CCCCCC", "#CCCCCC",
@@ -83,6 +93,16 @@ return {
         warn = "#704706",
         info = "#424340",
         hint = "#305A45",
+
+        git = {
+            added = "#714600",
+            modified = "#684E2C",
+            deleted = "#535250",
+            renamed = "#242320",
+            untracked = "#695637",
+            ignored = "#5A5957",
+            conflict = "#593000",
+        },
 
         -- ANSI 0–7, then their bright counterparts.
         terminal = {

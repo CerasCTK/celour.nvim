@@ -1,0 +1,18 @@
+return function(paint, link, p)
+    -- Dropbar overlays the row, symbol and icon independently.
+    link("NormalFloat", "DropBarMenuNormalFloat")
+    link("FloatBorder", "DropBarMenuFloatBorder")
+    link("PmenuSbar", "DropBarMenuSbar")
+    link("PmenuThumb", "DropBarMenuThumb")
+    paint("DropBarMenuCurrentContext", "accent", "raised", "bold")
+    paint("DropBarMenuHoverEntry", "bright", "drop_hover", "bold")
+    paint("DropBarMenuHoverIcon DropBarMenuHoverSymbol", "bright", nil, "bold")
+    paint("DropBarIconUIIndicator DropBarIconUISeparatorMenu", "subtle")
+    paint("DropBarIconUISeparator DropBarIconUISeparatorNC", "muted")
+    paint("DropBarCurrentContext DropBarCurrentContextName", "bright", "focus", "bold")
+    paint("DropBarCurrentContextIcon DropBarHover", "accent", "focus", "bold")
+    paint("DropBarPreview", nil, "focus")
+    paint("DropBarFzfMatch DropBarIconUIPickPivot", "accent", nil, "bold")
+    link("Constant", "DropBarIconKindEnumMember")
+    vim.api.nvim_set_hl(0, "CelourDropbarCursor", { bg = p.drop_hover, blend = 100 })
+end
