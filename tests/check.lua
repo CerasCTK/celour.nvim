@@ -226,6 +226,26 @@ local function check(key, mode)
     end
     local normal = hl("Normal")
     assert(normal.bg == tonumber(p.bg:sub(2), 16))
+    local bar, inactive = hl("WinBar"), hl("WinBarNC")
+    local ctx, numbers = hl("TreesitterContext"), hl("TreesitterContextLineNumber")
+    assert(bar.bg == tonumber(p.raised:sub(2), 16) and bar.bg ~= inactive.bg)
+    assert(hl("StatusLine").bg == tonumber(p.statusline:sub(2), 16))
+    assert(ctx.bg == tonumber(p.panel:sub(2), 16) and ctx.bg ~= hl("CursorLine").bg)
+    assert(numbers.bg == ctx.bg and ctx.fg == normal.fg)
+    local direction = mode == "dark" and 1 or -1
+    assert(direction * (luminance(bar.bg) - luminance(inactive.bg)) > 0)
+    assert(direction * (luminance(inactive.bg) - luminance(ctx.bg)) > 0)
+    assert(direction * (luminance(ctx.bg) - luminance(normal.bg)) > 0)
+    contrast(bar.fg, bar.bg, 4.5, "WinBar")
+    contrast(inactive.fg, inactive.bg, 4.5, "WinBarNC")
+    contrast(hl("DropBarIconUISeparator").fg, bar.bg, 4.5, "Dropbar separator")
+    assert(contrast(numbers.fg, ctx.bg, 4.5, "Context numbers") < contrast(hl("LineNr").fg, ctx.bg, 4.5, "LineNr"))
+    for name in ("Comment Normal Function Type Keyword Number String Delimiter Constant"):gmatch("%S+") do
+        contrast(hl(name).fg, ctx.bg, 4.5, name .. " in context")
+    end
+    for _, name in ipairs({ "TreesitterContextBottom", "TreesitterContextLineNumberBottom" }) do
+        assert(hl(name).underline and not hl(name).fg and not hl(name).bg)
+    end
     local icons = {}
     for name in ("Azure Blue Cyan Green Grey Orange Purple Red Yellow"):gmatch("%S+") do
         local icon = hl("MiniIcons" .. name)

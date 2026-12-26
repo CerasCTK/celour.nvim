@@ -13,8 +13,10 @@ return function(paint, link)
     paint("CursorLineNr", "cursor_number", nil, "bold")
     paint("NonText Whitespace EndOfBuffer WinSeparator", "guide")
     paint("SpecialKey", "muted")
-    paint("Folded StatusLineNC TabLine WinBarNC", "muted", "panel")
-    paint("StatusLine WinBar", "fg", "statusline")
+    paint("Folded StatusLineNC TabLine", "muted", "panel")
+    paint("StatusLine", "fg", "statusline")
+    paint("WinBar", "fg", "raised")
+    paint("WinBarNC", "muted", "cursor_line")
 
     -- Statusline
     paint("StatusModeNormal", "bg", "accent", "bold")

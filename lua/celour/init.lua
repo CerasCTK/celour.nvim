@@ -22,6 +22,7 @@ function M.palette()
     c.gutter = M.gutter(c, git)
     c.icon_roles = palettes.icon_roles(key)
     c.git_deleted = git.deleted
+    c.context_number = mix(c.muted, c.panel, 0.12)
     c.completion = mix(c.panel, c.menu, 0.15)
     c.float = mix(c.panel, c.func, 0.045)
     c.rim = mix(c.border, c.func, 0.32)

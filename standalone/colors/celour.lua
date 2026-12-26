@@ -41,8 +41,10 @@ factories["celour.highlights.editor"] = function()
         paint("CursorLineNr", "cursor_number", nil, "bold")
         paint("NonText Whitespace EndOfBuffer WinSeparator", "guide")
         paint("SpecialKey", "muted")
-        paint("Folded StatusLineNC TabLine WinBarNC", "muted", "panel")
-        paint("StatusLine WinBar", "fg", "statusline")
+        paint("Folded StatusLineNC TabLine", "muted", "panel")
+        paint("StatusLine", "fg", "statusline")
+        paint("WinBar", "fg", "raised")
+        paint("WinBarNC", "muted", "cursor_line")
 
         -- Statusline
         paint("StatusModeNormal", "bg", "accent", "bold")
@@ -212,6 +214,7 @@ factories["celour"] = function()
         c.gutter = M.gutter(c, git)
         c.icon_roles = palettes.icon_roles(key)
         c.git_deleted = git.deleted
+        c.context_number = mix(c.muted, c.panel, 0.12)
         c.completion = mix(c.panel, c.menu, 0.15)
         c.float = mix(c.panel, c.func, 0.045)
         c.rim = mix(c.border, c.func, 0.32)
@@ -671,8 +674,9 @@ factories["celour.integrations.statuscol"] = function()
 end
 
 factories["celour.integrations.treesitter_context"] = function()
-    return function(paint, link)
-        link("CursorLine", "TreesitterContext TreesitterContextLineNumber")
+    return function(paint)
+        paint("TreesitterContext", "fg", "panel")
+        paint("TreesitterContextLineNumber", "context_number", "panel")
         paint("TreesitterContextBottom TreesitterContextLineNumberBottom", nil, nil, "underline", "guide")
     end
 end
