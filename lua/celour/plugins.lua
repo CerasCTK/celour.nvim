@@ -79,7 +79,7 @@ return function(paint, link, colors, icon_roles)
     link("PmenuMatch", "TelescopeMatching SnacksPickerMatch MiniPickMatchRanges WhichKeyValue")
     link("Title", "TelescopePromptPrefix WhichKey WhichKeyGroup TroubleSource TroubleCount QuickerHeader")
     link("Directory", "OilDir OilDirIcon NvimTreeFolderName NvimTreeOpenedFolderName MiniFilesDirectory")
-    link("Comment", "OilHidden OilLinkTarget NvimTreeGitIgnored SnacksPickerComment TroubleLocation QuickerFilename")
+    link("Comment", "OilHidden OilLinkTarget SnacksPickerComment TroubleLocation QuickerFilename")
     link("Function", "NvimTreeRootFolder MiniFilesTitleFocused")
     link(
         "CurSearch",
@@ -101,11 +101,21 @@ return function(paint, link, colors, icon_roles)
     link("FloatTitle", "NeoTreeFloatTitle")
     link("StatusLine", "NeoTreeStatusLine")
     link("StatusLineNC", "NeoTreeStatusLineNC")
-    link("Directory", "NeoTreeDirectoryName NeoTreeDirectoryIcon")
-    link("DiagnosticError", "NeoTreeGitConflict")
+    -- Neo-tree replaces the name highlight with a Git group for changed paths.
+    paint("NeoTreeDirectoryName", "folder")
+    link("Directory", "NeoTreeDirectoryIcon")
+    link(
+        "CelourGitConflict",
+        "NeoTreeGitConflict SnacksPickerGitStatusUnmerged SnacksDiffConflict DiffviewStatusUnmerged NvimTreeGitMerge"
+    )
     link("Added", "NeoTreeGitStaged")
     link("Changed", "NeoTreeGitUnstaged NeoTreeModified")
-    link("DiagnosticInfo", "NeoTreeGitRenamed NeoTreeGitUntracked")
+    link("CelourGitRenamed", "NeoTreeGitRenamed SnacksPickerGitStatusRenamed DiffviewStatusRenamed NvimTreeGitRenamed")
+    link(
+        "CelourGitUntracked",
+        "NeoTreeGitUntracked SnacksPickerGitStatusUntracked GitSignsUntracked GitSignsUntrackedNr GitSignsUntrackedCul DiffviewStatusUntracked"
+    )
+    link("CelourGitIgnored", "NeoTreeGitIgnored SnacksPickerGitStatusIgnored NvimTreeGitIgnored DiffviewStatusIgnored")
     paint("NeoTreeCursorLine", nil, "focus")
     paint("NeoTreeSelected NeoTreePreview", "bright", "selection", "bold")
     paint("NeoTreeRootName NeoTreeFilterTerm", "accent", nil, "bold")
@@ -113,7 +123,7 @@ return function(paint, link, colors, icon_roles)
     paint("NeoTreeFileNameOpened NeoTreeFileStatsHeader", "bright", nil, "bold")
     paint("NeoTreeExpander NeoTreeBufferNumber NeoTreeDotfile NeoTreeSymbolicLinkTarget", "subtle")
     paint("NeoTreeDimText NeoTreeFadeText1 NeoTreeFadeText2 NeoTreeMessage NeoTreeFileStats", "muted")
-    paint("NeoTreeGitIgnored NeoTreeHiddenByName NeoTreeIgnored NeoTreeWindowsHidden", "muted")
+    paint("NeoTreeHiddenByName NeoTreeIgnored NeoTreeWindowsHidden", "muted")
     paint("NeoTreeIndentMarker NeoTreeWinSeparator NeoTreeVertSplit", "border")
     paint("NeoTreeEndOfBuffer", "panel", "panel")
     paint("NeoTreeTitleBar NeoTreeTabActive", "accent", "panel", "bold")
@@ -145,7 +155,7 @@ return function(paint, link, colors, icon_roles)
     paint("SnacksPickerFile SnacksPickerIconFile", "fg")
     paint("SnacksPickerPathHidden SnacksPickerDir SnacksPickerLink SnacksPickerBufType", "subtle")
     paint(
-        "SnacksPickerPathIgnored SnacksPickerDimmed SnacksPickerUnselected SnacksPickerTotals SnacksPickerBufFlags SnacksPickerGitStatusIgnored",
+        "SnacksPickerPathIgnored SnacksPickerDimmed SnacksPickerUnselected SnacksPickerTotals SnacksPickerBufFlags",
         "muted"
     )
     paint(
@@ -155,9 +165,9 @@ return function(paint, link, colors, icon_roles)
         "bold"
     )
     link("Special", "SnacksPickerGitBranch SnacksPickerGitCommit SnacksPickerBufNr")
-    link("DiagnosticError", "SnacksPickerLinkBroken SnacksPickerGitStatusUnmerged SnacksDiffConflict")
-    link("Added", "SnacksPickerGitStatusCopied SnacksPickerGitStatusStaged")
-    link("DiagnosticInfo", "SnacksPickerGitStatusRenamed SnacksPickerGitStatusUntracked")
+    link("DiagnosticError", "SnacksPickerLinkBroken")
+    link("Added", "SnacksPickerGitStatusCopied SnacksPickerGitStatusStaged DiffviewStatusCopied")
+    link("Changed", "SnacksPickerGitStatusUnstaged")
     link("Special", "SnacksPickerGitStatus")
     link("DiffAdd", "SnacksDiffAdd")
     link("DiffDelete", "SnacksDiffDelete")
@@ -204,12 +214,14 @@ return function(paint, link, colors, icon_roles)
 
     link(
         "Added",
-        "GitSignsAdd GitSignsUntracked MiniDiffSignAdd DiffviewStatusAdded NeoTreeGitAdded NvimTreeGitNew SnacksPickerGitStatusAdded SpectreReplace GrugFarReplacement NeotestPassed OverseerSUCCESS"
+        "GitSignsAdd MiniDiffSignAdd DiffviewStatusAdded NeoTreeGitAdded NvimTreeGitNew SnacksPickerGitStatusAdded"
     )
+    paint("SpectreReplace GrugFarReplacement NeotestPassed OverseerSUCCESS", "hint")
     link(
         "Removed",
-        "GitSignsDelete GitSignsTopdelete MiniDiffSignDelete DiffviewStatusDeleted NeoTreeGitDeleted NvimTreeGitDeleted SnacksPickerGitStatusDeleted NeotestFailed OverseerFAILURE DapBreakpoint DapUIStop"
+        "GitSignsDelete GitSignsTopdelete MiniDiffSignDelete DiffviewStatusDeleted NeoTreeGitDeleted NvimTreeGitDeleted SnacksPickerGitStatusDeleted"
     )
+    paint("NeotestFailed OverseerFAILURE DapBreakpoint DapUIStop", "error")
     link(
         "Changed",
         "GitSignsChange GitSignsChangedelete MiniDiffSignChange DiffviewStatusModified NeoTreeGitModified NvimTreeGitDirty SnacksPickerGitStatusModified"

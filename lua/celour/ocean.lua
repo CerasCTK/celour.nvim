@@ -39,8 +39,16 @@ return {
         info = "#84BEE7",
         hint = "#95CA9B",
 
-        icon_azure = "#A3CBE6",
-        icon_cyan = "#B2D9EE",
+        git = {
+            added = "#72DBAC",
+            modified = "#63BDF2",
+            deleted = "#91A9BA",
+            renamed = "#B3E6F6",
+            untracked = "#63D3D1",
+            ignored = "#92A7B1",
+            conflict = "#BEF48C",
+        },
+
         icon_purple = "#92BACC",
         -- ANSI 0–7, then their bright counterparts.
         terminal = {
@@ -87,8 +95,16 @@ return {
         info = "#084D78",
         hint = "#185637",
 
-        icon_azure = "#244D67",
-        icon_cyan = "#085064",
+        git = {
+            added = "#006039",
+            modified = "#005389",
+            deleted = "#4C5861",
+            renamed = "#123D59",
+            untracked = "#006364",
+            ignored = "#425358",
+            conflict = "#304D00",
+        },
+
         icon_purple = "#204F69",
         -- ANSI 0–7, then their bright counterparts.
         terminal = {

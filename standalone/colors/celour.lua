@@ -43,8 +43,16 @@ local factories = {
                 info = "#A6CBCD",
                 hint = "#AACFA1",
 
-                icon_azure = "#B1C6C5",
-                icon_cyan = "#F1D8AC",
+                git = {
+                    added = "#FFB4A0",
+                    modified = "#ED92B2",
+                    deleted = "#C99489",
+                    renamed = "#F9D1AC",
+                    untracked = "#D8B0CC",
+                    ignored = "#B6A09B",
+                    conflict = "#FF818D",
+                },
+
                 icon_purple = "#E8A8AE",
                 -- ANSI 0–7, then their bright counterparts.
                 terminal = {
@@ -105,8 +113,16 @@ local factories = {
                 info = "#254F51",
                 hint = "#2C563B",
 
-                icon_azure = "#314B50",
-                icon_cyan = "#674416",
+                git = {
+                    added = "#863D24",
+                    modified = "#912658",
+                    deleted = "#734740",
+                    renamed = "#654013",
+                    untracked = "#75406D",
+                    ignored = "#5B4847",
+                    conflict = "#97072C",
+                },
+
                 icon_purple = "#733742",
                 -- ANSI 0–7, then their bright counterparts.
                 terminal = {
@@ -295,8 +311,16 @@ local factories = {
                 info = "#B8BEFF",
                 hint = "#9AD5BC",
 
-                icon_azure = "#AABFF2",
-                icon_cyan = "#DDD0FF",
+                git = {
+                    added = "#E7B0FF",
+                    modified = "#AE9BFF",
+                    deleted = "#C18FAE",
+                    renamed = "#ECDCFD",
+                    untracked = "#98B9F6",
+                    ignored = "#ABA0C0",
+                    conflict = "#FF9AD4",
+                },
+
                 icon_purple = "#CDACFF",
                 -- ANSI 0–7, then their bright counterparts.
                 terminal = {
@@ -357,8 +381,16 @@ local factories = {
                 info = "#384A82",
                 hint = "#24563D",
 
-                icon_azure = "#364F78",
-                icon_cyan = "#5A3E72",
+                git = {
+                    added = "#743B89",
+                    modified = "#4D3796",
+                    deleted = "#794061",
+                    renamed = "#3A265C",
+                    untracked = "#284F8B",
+                    ignored = "#554963",
+                    conflict = "#8B1657",
+                },
+
                 icon_purple = "#603190",
                 -- ANSI 0–7, then their bright counterparts.
                 terminal = {
@@ -424,8 +456,16 @@ local factories = {
                 info = "#97CCAD",
                 hint = "#B6D080",
 
-                icon_azure = "#99C4AB",
-                icon_cyan = "#C9E2AD",
+                git = {
+                    added = "#BEDC83",
+                    modified = "#8BC7AC",
+                    deleted = "#D49873",
+                    renamed = "#E5D9AB",
+                    untracked = "#C6BA81",
+                    ignored = "#B1AE94",
+                    conflict = "#FFB660",
+                },
+
                 icon_purple = "#C2BF99",
                 -- ANSI 0–7, then their bright counterparts.
                 terminal = {
@@ -486,8 +526,16 @@ local factories = {
                 info = "#215138",
                 hint = "#365018",
 
-                icon_azure = "#2C4F3C",
-                icon_cyan = "#354F24",
+                git = {
+                    added = "#3C5805",
+                    modified = "#18593F",
+                    deleted = "#823F22",
+                    renamed = "#473C1E",
+                    untracked = "#635319",
+                    ignored = "#504F39",
+                    conflict = "#873100",
+                },
+
                 icon_purple = "#504A32",
                 -- ANSI 0–7, then their bright counterparts.
                 terminal = {
@@ -553,8 +601,16 @@ local factories = {
                 info = "#84BEE7",
                 hint = "#95CA9B",
 
-                icon_azure = "#A3CBE6",
-                icon_cyan = "#B2D9EE",
+                git = {
+                    added = "#72DBAC",
+                    modified = "#63BDF2",
+                    deleted = "#91A9BA",
+                    renamed = "#B3E6F6",
+                    untracked = "#63D3D1",
+                    ignored = "#92A7B1",
+                    conflict = "#BEF48C",
+                },
+
                 icon_purple = "#92BACC",
                 -- ANSI 0–7, then their bright counterparts.
                 terminal = {
@@ -615,8 +671,16 @@ local factories = {
                 info = "#084D78",
                 hint = "#185637",
 
-                icon_azure = "#244D67",
-                icon_cyan = "#085064",
+                git = {
+                    added = "#006039",
+                    modified = "#005389",
+                    deleted = "#4C5861",
+                    renamed = "#123D59",
+                    untracked = "#006364",
+                    ignored = "#425358",
+                    conflict = "#304D00",
+                },
+
                 icon_purple = "#204F69",
                 -- ANSI 0–7, then their bright counterparts.
                 terminal = {
@@ -682,8 +746,16 @@ local factories = {
                 info = "#82BBFF",
                 hint = "#9DD4C2",
 
-                icon_azure = "#A7C2F1",
-                icon_cyan = "#B9E8FC",
+                git = {
+                    added = "#80E4F3",
+                    modified = "#8FAEFF",
+                    deleted = "#B19BCC",
+                    renamed = "#E0EDFF",
+                    untracked = "#98C2EA",
+                    ignored = "#99AAC0",
+                    conflict = "#FFB68B",
+                },
+
                 icon_purple = "#C1CBE7",
                 -- ANSI 0–7, then their bright counterparts.
                 terminal = {
@@ -744,8 +816,16 @@ local factories = {
                 info = "#124F85",
                 hint = "#205643",
 
-                icon_azure = "#294A76",
-                icon_cyan = "#164B68",
+                git = {
+                    added = "#006073",
+                    modified = "#2D459F",
+                    deleted = "#644882",
+                    renamed = "#1B355C",
+                    untracked = "#255B83",
+                    ignored = "#43526A",
+                    conflict = "#893707",
+                },
+
                 icon_purple = "#433F78",
                 -- ANSI 0–7, then their bright counterparts.
                 terminal = {
@@ -800,19 +880,48 @@ local palettes = (function()
         Yellow = "accent",
     }
     local tinted = {
-        Azure = "icon_azure",
-        Blue = "info",
-        Cyan = "icon_cyan",
-        Green = "hint",
+        Azure = "func",
+        Blue = "keyword",
+        Cyan = "special",
+        Green = "string",
         Grey = "muted",
         Orange = "number",
         Purple = "icon_purple",
-        Red = "error",
-        Yellow = "warn",
+        Red = "subtle",
+        Yellow = "accent",
     }
 
     function M.icon_roles(key)
         return (profiles[key] or profiles.corona) == profiles.corona and mono or tinted
+    end
+
+    -- Git colors are independent of diagnostic, syntax and terminal colors.
+    local corona_git = {
+        dark = {
+            added = "#E6C377",
+            modified = "#CFAC72",
+            deleted = "#AFAFAF",
+            renamed = "#E5E5E5",
+            untracked = "#D6C39A",
+            ignored = "#969696",
+            conflict = "#FFDB89",
+        },
+        light = {
+            added = "#714600",
+            modified = "#684E2C",
+            deleted = "#535250",
+            renamed = "#242320",
+            untracked = "#695637",
+            ignored = "#5A5957",
+            conflict = "#593000",
+        },
+    }
+
+    function M.git(mode, key, c)
+        if (profiles[key] or profiles.corona) == profiles.corona then
+            return corona_git[mode]
+        end
+        return assert(c.git, "Missing Git palette for " .. key .. " / " .. mode)
     end
 
     function M.get(mode, key)
@@ -906,10 +1015,7 @@ local plugins = (function()
         link("PmenuMatch", "TelescopeMatching SnacksPickerMatch MiniPickMatchRanges WhichKeyValue")
         link("Title", "TelescopePromptPrefix WhichKey WhichKeyGroup TroubleSource TroubleCount QuickerHeader")
         link("Directory", "OilDir OilDirIcon NvimTreeFolderName NvimTreeOpenedFolderName MiniFilesDirectory")
-        link(
-            "Comment",
-            "OilHidden OilLinkTarget NvimTreeGitIgnored SnacksPickerComment TroubleLocation QuickerFilename"
-        )
+        link("Comment", "OilHidden OilLinkTarget SnacksPickerComment TroubleLocation QuickerFilename")
         link("Function", "NvimTreeRootFolder MiniFilesTitleFocused")
         link(
             "CurSearch",
@@ -931,11 +1037,27 @@ local plugins = (function()
         link("FloatTitle", "NeoTreeFloatTitle")
         link("StatusLine", "NeoTreeStatusLine")
         link("StatusLineNC", "NeoTreeStatusLineNC")
-        link("Directory", "NeoTreeDirectoryName NeoTreeDirectoryIcon")
-        link("DiagnosticError", "NeoTreeGitConflict")
+        -- Neo-tree replaces the name highlight with a Git group for changed paths.
+        paint("NeoTreeDirectoryName", "folder")
+        link("Directory", "NeoTreeDirectoryIcon")
+        link(
+            "CelourGitConflict",
+            "NeoTreeGitConflict SnacksPickerGitStatusUnmerged SnacksDiffConflict DiffviewStatusUnmerged NvimTreeGitMerge"
+        )
         link("Added", "NeoTreeGitStaged")
         link("Changed", "NeoTreeGitUnstaged NeoTreeModified")
-        link("DiagnosticInfo", "NeoTreeGitRenamed NeoTreeGitUntracked")
+        link(
+            "CelourGitRenamed",
+            "NeoTreeGitRenamed SnacksPickerGitStatusRenamed DiffviewStatusRenamed NvimTreeGitRenamed"
+        )
+        link(
+            "CelourGitUntracked",
+            "NeoTreeGitUntracked SnacksPickerGitStatusUntracked GitSignsUntracked GitSignsUntrackedNr GitSignsUntrackedCul DiffviewStatusUntracked"
+        )
+        link(
+            "CelourGitIgnored",
+            "NeoTreeGitIgnored SnacksPickerGitStatusIgnored NvimTreeGitIgnored DiffviewStatusIgnored"
+        )
         paint("NeoTreeCursorLine", nil, "focus")
         paint("NeoTreeSelected NeoTreePreview", "bright", "selection", "bold")
         paint("NeoTreeRootName NeoTreeFilterTerm", "accent", nil, "bold")
@@ -943,7 +1065,7 @@ local plugins = (function()
         paint("NeoTreeFileNameOpened NeoTreeFileStatsHeader", "bright", nil, "bold")
         paint("NeoTreeExpander NeoTreeBufferNumber NeoTreeDotfile NeoTreeSymbolicLinkTarget", "subtle")
         paint("NeoTreeDimText NeoTreeFadeText1 NeoTreeFadeText2 NeoTreeMessage NeoTreeFileStats", "muted")
-        paint("NeoTreeGitIgnored NeoTreeHiddenByName NeoTreeIgnored NeoTreeWindowsHidden", "muted")
+        paint("NeoTreeHiddenByName NeoTreeIgnored NeoTreeWindowsHidden", "muted")
         paint("NeoTreeIndentMarker NeoTreeWinSeparator NeoTreeVertSplit", "border")
         paint("NeoTreeEndOfBuffer", "panel", "panel")
         paint("NeoTreeTitleBar NeoTreeTabActive", "accent", "panel", "bold")
@@ -975,7 +1097,7 @@ local plugins = (function()
         paint("SnacksPickerFile SnacksPickerIconFile", "fg")
         paint("SnacksPickerPathHidden SnacksPickerDir SnacksPickerLink SnacksPickerBufType", "subtle")
         paint(
-            "SnacksPickerPathIgnored SnacksPickerDimmed SnacksPickerUnselected SnacksPickerTotals SnacksPickerBufFlags SnacksPickerGitStatusIgnored",
+            "SnacksPickerPathIgnored SnacksPickerDimmed SnacksPickerUnselected SnacksPickerTotals SnacksPickerBufFlags",
             "muted"
         )
         paint(
@@ -985,9 +1107,9 @@ local plugins = (function()
             "bold"
         )
         link("Special", "SnacksPickerGitBranch SnacksPickerGitCommit SnacksPickerBufNr")
-        link("DiagnosticError", "SnacksPickerLinkBroken SnacksPickerGitStatusUnmerged SnacksDiffConflict")
-        link("Added", "SnacksPickerGitStatusCopied SnacksPickerGitStatusStaged")
-        link("DiagnosticInfo", "SnacksPickerGitStatusRenamed SnacksPickerGitStatusUntracked")
+        link("DiagnosticError", "SnacksPickerLinkBroken")
+        link("Added", "SnacksPickerGitStatusCopied SnacksPickerGitStatusStaged DiffviewStatusCopied")
+        link("Changed", "SnacksPickerGitStatusUnstaged")
         link("Special", "SnacksPickerGitStatus")
         link("DiffAdd", "SnacksDiffAdd")
         link("DiffDelete", "SnacksDiffDelete")
@@ -1034,12 +1156,14 @@ local plugins = (function()
 
         link(
             "Added",
-            "GitSignsAdd GitSignsUntracked MiniDiffSignAdd DiffviewStatusAdded NeoTreeGitAdded NvimTreeGitNew SnacksPickerGitStatusAdded SpectreReplace GrugFarReplacement NeotestPassed OverseerSUCCESS"
+            "GitSignsAdd MiniDiffSignAdd DiffviewStatusAdded NeoTreeGitAdded NvimTreeGitNew SnacksPickerGitStatusAdded"
         )
+        paint("SpectreReplace GrugFarReplacement NeotestPassed OverseerSUCCESS", "hint")
         link(
             "Removed",
-            "GitSignsDelete GitSignsTopdelete MiniDiffSignDelete DiffviewStatusDeleted NeoTreeGitDeleted NvimTreeGitDeleted SnacksPickerGitStatusDeleted NeotestFailed OverseerFAILURE DapBreakpoint DapUIStop"
+            "GitSignsDelete GitSignsTopdelete MiniDiffSignDelete DiffviewStatusDeleted NeoTreeGitDeleted NvimTreeGitDeleted SnacksPickerGitStatusDeleted"
         )
+        paint("NeotestFailed OverseerFAILURE DapBreakpoint DapUIStop", "error")
         link(
             "Changed",
             "GitSignsChange GitSignsChangedelete MiniDiffSignChange DiffviewStatusModified NeoTreeGitModified NvimTreeGitDirty SnacksPickerGitStatusModified"
@@ -1138,15 +1262,19 @@ local celour = (function()
     end
 
     function M.palette()
-        local c = vim.tbl_extend("force", {}, palettes.get(vim.o.background, vim.g.celour_variant))
+        local mode, key = vim.o.background, vim.g.celour_variant
+        local c = vim.tbl_extend("force", {}, palettes.get(mode, key))
+        local git = palettes.git(mode, key, c)
+        c.git = git
+        c.git_deleted = git.deleted
         c.completion = mix(c.panel, c.menu, 0.15)
         c.float = mix(c.panel, c.func, 0.045)
         c.rim = mix(c.border, c.func, 0.32)
         c.focus = mix(c.panel, c.menu, 0.12)
-        c.add = mix(c.bg, c.hint, 0.11)
-        c.change = mix(c.bg, c.warn, 0.10)
-        c.delete = mix(c.bg, c.error, 0.11)
-        c.change_word = mix(c.bg, c.warn, 0.22)
+        c.add = mix(c.bg, git.added, 0.11)
+        c.change = mix(c.bg, git.modified, 0.10)
+        c.delete = mix(c.bg, git.deleted, 0.11)
+        c.change_word = mix(c.bg, git.modified, 0.22)
         return c
     end
 
@@ -1495,16 +1623,21 @@ local celour = (function()
         paint("gitcommitOverflow", "subtle")
         link("Identifier", "gitcommitFirstLine @markup.heading.gitcommit")
         paint("DiffAdd", nil, "add")
-        paint("DiffDelete", "error", "delete")
+        paint("DiffDelete", "git_deleted", "delete")
         paint("DiffChange", nil, "change")
         paint("DiffText", "bright", "change_word", "bold")
         link("DiffText", "DiffTextAdd")
-        paint("Added", "hint")
-        paint("Changed", "warn")
-        paint("Removed", "error")
-        link("Added", "diffAdded")
-        link("Removed", "diffRemoved")
-        link("Changed", "diffChanged")
+        for role, color in pairs(p.git) do
+            local status = role:gsub("^%l", string.upper)
+            local spec = { fg = color }
+            if status == "Conflict" then
+                spec.bold = true
+            end
+            set_hl(0, "CelourGit" .. status, spec)
+        end
+        link("CelourGitAdded", "Added diffAdded")
+        link("CelourGitDeleted", "Removed diffRemoved")
+        link("CelourGitModified", "Changed diffChanged")
         for kind, tone in pairs({ Error = "error", Warn = "warn", Info = "info", Hint = "muted", Ok = "subtle" }) do
             local base = "Diagnostic" .. kind
             paint(base, tone, nil, kind == "Error" and "bold" or nil)

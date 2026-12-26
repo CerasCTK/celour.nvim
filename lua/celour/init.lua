@@ -12,15 +12,19 @@ local function mix(bg, fg, weight)
 end
 
 function M.palette()
-    local c = vim.tbl_extend("force", {}, palettes.get(vim.o.background, vim.g.celour_variant))
+    local mode, key = vim.o.background, vim.g.celour_variant
+    local c = vim.tbl_extend("force", {}, palettes.get(mode, key))
+    local git = palettes.git(mode, key, c)
+    c.git = git
+    c.git_deleted = git.deleted
     c.completion = mix(c.panel, c.menu, 0.15)
     c.float = mix(c.panel, c.func, 0.045)
     c.rim = mix(c.border, c.func, 0.32)
     c.focus = mix(c.panel, c.menu, 0.12)
-    c.add = mix(c.bg, c.hint, 0.11)
-    c.change = mix(c.bg, c.warn, 0.10)
-    c.delete = mix(c.bg, c.error, 0.11)
-    c.change_word = mix(c.bg, c.warn, 0.22)
+    c.add = mix(c.bg, git.added, 0.11)
+    c.change = mix(c.bg, git.modified, 0.10)
+    c.delete = mix(c.bg, git.deleted, 0.11)
+    c.change_word = mix(c.bg, git.modified, 0.22)
     return c
 end
 
@@ -369,16 +373,21 @@ function M.load()
     paint("gitcommitOverflow", "subtle")
     link("Identifier", "gitcommitFirstLine @markup.heading.gitcommit")
     paint("DiffAdd", nil, "add")
-    paint("DiffDelete", "error", "delete")
+    paint("DiffDelete", "git_deleted", "delete")
     paint("DiffChange", nil, "change")
     paint("DiffText", "bright", "change_word", "bold")
     link("DiffText", "DiffTextAdd")
-    paint("Added", "hint")
-    paint("Changed", "warn")
-    paint("Removed", "error")
-    link("Added", "diffAdded")
-    link("Removed", "diffRemoved")
-    link("Changed", "diffChanged")
+    for role, color in pairs(p.git) do
+        local status = role:gsub("^%l", string.upper)
+        local spec = { fg = color }
+        if status == "Conflict" then
+            spec.bold = true
+        end
+        set_hl(0, "CelourGit" .. status, spec)
+    end
+    link("CelourGitAdded", "Added diffAdded")
+    link("CelourGitDeleted", "Removed diffRemoved")
+    link("CelourGitModified", "Changed diffChanged")
     for kind, tone in pairs({ Error = "error", Warn = "warn", Info = "info", Hint = "muted", Ok = "subtle" }) do
         local base = "Diagnostic" .. kind
         paint(base, tone, nil, kind == "Error" and "bold" or nil)
