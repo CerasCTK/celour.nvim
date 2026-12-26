@@ -174,6 +174,13 @@ local function check_windows()
     assert(hl("FoldColumn").fg == hl("LineNr").fg)
     assert(hl("CursorLineFold").fg == hl("CursorLineNr").fg)
     assert(hl("CursorLineSign").bg == hl("CursorLine").bg)
+    for _, group in ipairs({ "NormalFloat", "NumbRange", "CelourNumbLine" }) do
+        for name in
+            ("Comment Normal LineNr CursorLineNr String Function Type Constant Keyword Number Delimiter"):gmatch("%S+")
+        do
+            contrast(hl(name).fg, hl(group).bg, 4.5, name .. " on " .. group)
+        end
+    end
     assert(hl("GitSignsChange").fg == hl("SnacksPickerGitStatusModified").fg)
 end
 

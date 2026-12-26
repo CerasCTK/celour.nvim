@@ -6,6 +6,9 @@ return function(state, opts)
     end
     local amount = (value == nil or value == true) and 8 or tonumber(value)
     amount = math.max(0, math.min(100, math.floor(amount or 0)))
+    if opts.numb ~= false then
+        require("celour.runtime.numb")(state, amount)
+    end
     if amount == 0 and opts.window_picker == false then
         return
     end

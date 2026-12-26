@@ -92,6 +92,12 @@ Celour giữ màu cú pháp bên dưới khi LSP trả về biến, tham số, t
 
 Các quy tắc trong `lua/celour/highlights/semantic.lua` được khai báo sẵn cho mọi bảng màu. Neovim tự áp dụng khi nhận token. Không cần cài thêm plugin, không cần gọi `setup()`. Khi thiếu parser, màu nền tảng phụ thuộc cú pháp hiện có của Neovim. Dùng `:Inspect` trên một tên để xem nhóm đang áp dụng.
 
+## numb.nvim
+
+Với phiên bản có sự kiện `User NumbPeek` và trường `float_win`, Celour tự nhận diện cửa sổ nổi. Dòng đích và số dòng được làm nổi bật, còn vùng `NumbRange` chỉ đổi nền để giữ màu cú pháp. Vì vùng này thuộc buffer, nó cũng hiện ở các cửa sổ khác đang mở cùng buffer.
+
+Glass dùng mức hiện tại của Celour (mặc định 8) khi `winblend` của cửa sổ bằng 0. Celour giữ nguyên viền, vị trí và kích thước do plugin chọn. Đặt `vim.g.celour_integrations = { numb = false }` trước khi nạp theme để bỏ tùy chỉnh cửa sổ. Màu `NumbRange` vẫn dùng được khi xem ngay trong cửa sổ gốc.
+
 ## Gitsigns và statuscol
 
 Gitsigns dùng cùng màu thêm, sửa, xóa và chưa theo dõi với Neo-tree. Dòng hiện tại dùng dấu đậm. Preview hunk, diff từng từ, dòng ảo và blame dùng màu của biến thể hiện tại. Celour khai báo cả nhóm staged nhưng giữ nguyên tùy chọn `signs_staged_enable` của plugin.
@@ -192,6 +198,8 @@ nvim --clean -n -i NONE --headless -l tests/session.lua standalone
 nvim --clean -n -i NONE --headless -l tests/semantic.lua
 nvim --clean -n -i NONE --headless -l tests/semantic.lua standalone
 nvim --clean -n -i NONE --headless -l tests/plugins.lua PACK
+nvim --clean -n -i NONE --headless -l tests/numb.lua PACK/numb.nvim
+nvim --clean -n -i NONE --headless -l tests/numb.lua PACK/numb.nvim standalone
 nvim --clean -n -i NONE --headless -l tests/gutter.lua PACK
 nvim --clean -n -i NONE --headless -l tests/gutter.lua PACK standalone
 nvim --clean -n -i NONE --headless -l tests/bufferline.lua PACK/bufferline.nvim PACK/mini.icons

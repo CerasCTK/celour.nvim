@@ -9,6 +9,7 @@ local plugins = {
     "neo_tree",
     "noice",
     "notify",
+    "numb",
     "snacks",
     "statuscol",
     "treesitter_context",
