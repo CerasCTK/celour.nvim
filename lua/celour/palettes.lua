@@ -4,6 +4,8 @@ local profiles = {
     ocean = { label = "Hải Mộc", module = "celour.ocean" },
     iris = { label = "Tử Nguyệt", module = "celour.iris" },
     moss = { label = "Trầm Mộc", module = "celour.moss" },
+    camellia = { label = "Sơn Trà", module = "celour.camellia" },
+    polaris = { label = "Bắc Đẩu", module = "celour.polaris" },
 }
 
 local M = { profiles = profiles }

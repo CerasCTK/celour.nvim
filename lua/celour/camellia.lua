@@ -1,0 +1,95 @@
+-- Celour / Sơn Trà
+return {
+    dark = {
+        -- Editor
+        bg = "#1D1215",
+        fg = "#E8D5CF",
+        panel = "#271B1D",
+        cursor_line = "#302123",
+        selection = "#603B3C",
+        border = "#906E70",
+        guide = "#493236",
+        raised = "#3E2929",
+        tab_strip = "#110C0E",
+        active_tab = "#513737",
+        statusline = "#2B1B1E",
+        menu = "#F2B79E",
+        folder = "#EBAE96",
+
+        -- Text
+        muted = "#B6A09B",
+        subtle = "#C1ACA3",
+        emphasis = "#F0DCD6",
+        bright = "#FFEDE1",
+        accent = "#F5D28D",
+        cursor_number = "#F5D28D",
+
+        -- Syntax
+        keyword = "#EF9B9E",
+        func = "#FFB697",
+        type = "#D8C0BC",
+        string = "#ACD0C6",
+        number = "#DEB9AB",
+        special = "#F1D8AC",
+        delimiter = "#B99F9C",
+
+        -- Diagnostics
+        error = "#F78C92",
+        warn = "#F4CB86",
+        info = "#A6CBCD",
+        hint = "#AACFA1",
+
+        icon_purple = "#E8A8AE",
+        -- ANSI 0–7, then their bright counterparts.
+        terminal = {
+            "#906E70", "#F78C92", "#AACFA1", "#F4CB86", "#A6CBCD", "#F4ABAD", "#A1C5BC", "#E8D5CF",
+            "#B6A09B", "#E8A3A4", "#D4DBA5", "#F5D28D", "#B1C6C5", "#E8A8AE", "#F1D8AC", "#FFEDE1",
+        },
+    },
+    light = {
+        -- Editor
+        bg = "#F8EFE8",
+        fg = "#42282C",
+        panel = "#F1E5DD",
+        cursor_line = "#EEE1D8",
+        selection = "#E2BFB6",
+        border = "#876C67",
+        guide = "#DAC0B8",
+        raised = "#E7D2CA",
+        tab_strip = "#FCF7F2",
+        active_tab = "#D8BFB9",
+        statusline = "#F0E2DB",
+        menu = "#73352D",
+        folder = "#7B3823",
+
+        -- Text
+        muted = "#5B4847",
+        subtle = "#534444",
+        emphasis = "#342021",
+        bright = "#2B1518",
+        accent = "#6D410A",
+        cursor_number = "#6D410A",
+
+        -- Syntax
+        keyword = "#8B273E",
+        func = "#853519",
+        type = "#553D3F",
+        string = "#20514B",
+        number = "#614044",
+        special = "#674416",
+        delimiter = "#594845",
+
+        -- Diagnostics
+        error = "#952230",
+        warn = "#723E05",
+        info = "#254F51",
+        hint = "#2C563B",
+
+        icon_purple = "#733742",
+        -- ANSI 0–7, then their bright counterparts.
+        terminal = {
+            "#876C67", "#952230", "#2C563B", "#723E05", "#254F51", "#832C3C", "#265045", "#42282C",
+            "#5B4847", "#88303F", "#2A4B36", "#6D410A", "#314B50", "#733742", "#674416", "#2B1518",
+        },
+    },
+}
