@@ -1,6 +1,7 @@
 -- Register a profile here and add its dark/light tables to lua/celour/<key>.lua.
 local profiles = {
     corona = { label = "Nhật Hoa", module = "celour.corona" },
+    ocean = { label = "Hải Mộc", module = "celour.ocean" },
 }
 
 local M = { profiles = profiles }
