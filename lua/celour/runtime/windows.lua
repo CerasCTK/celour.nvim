@@ -38,6 +38,7 @@ return function(state, opts)
             hl:find("TreesitterContext")
             or hl:find("CelourPicker")
             or hl:find("CelourNumb")
+            or hl:find("NoiceCmdlinePopup")
             or hl:find("Backdrop")
             or vim.bo[api.nvim_win_get_buf(win)].filetype == "notify"
         then
