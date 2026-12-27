@@ -103,7 +103,7 @@ Restart Neovim to pick up edits, or use [live reload](#live-reload) while you wo
 | Tử Nguyệt · Iris | `iris` | Violet shadows, lavender functions and orchid constants. |
 | Trầm Mộc · Moss | `moss` | Fern green constants, olive keywords and muted jade functions. |
 | Sơn Trà · Camellia | `camellia` | Raspberry constants, peach functions and soft teal strings. |
-| Bắc Đẩu · Polaris | `polaris` | Midnight blue panels, cobalt accents and pale starlight on constants. |
+| Bắc Đẩu · Polaris | `polaris` | Silver stars against deep blue at night, clear skies and a peach horizon at dawn. |
 
 ## Switching themes
 
