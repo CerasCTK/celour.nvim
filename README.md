@@ -99,7 +99,7 @@ Restart Neovim to pick up edits, or use [live reload](#live-reload) while you wo
 | Name | `celour_variant` | What to expect |
 | --- | --- | --- |
 | Nhật Hoa · Corona | `corona` | Near-black, silver and champagne gold. The default. |
-| Hải Mộc · Ocean | `ocean` | Petrol blue panels, turquoise highlights and touches of sea green. |
+| Hải Mộc · Ocean | `ocean` | Sunlit shallows by day, deep ocean blues with a turquoise glow by night. |
 | Tử Nguyệt · Iris | `iris` | Violet shadows, lavender functions and orchid constants. |
 | Trầm Mộc · Moss | `moss` | Fern green constants, olive keywords and muted jade functions. |
 | Sơn Trà · Camellia | `camellia` | Raspberry constants, peach functions and soft teal strings. |
