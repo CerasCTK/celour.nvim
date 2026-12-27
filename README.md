@@ -101,7 +101,7 @@ Restart Neovim to pick up edits, or use [live reload](#live-reload) while you wo
 | Nhật Hoa · Corona | `corona` | Near-black, silver and champagne gold. The default. |
 | Hải Mộc · Ocean | `ocean` | Sunlit shallows by day, deep ocean blues with a turquoise glow by night. |
 | Tử Nguyệt · Iris | `iris` | Violet shadows, lavender functions and orchid constants. |
-| Trầm Mộc · Moss | `moss` | Fern green constants, olive keywords and muted jade functions. |
+| Trầm Mộc · Moss | `moss` | Deep forest greens at night, fresh leaves and a shaft of morning light on the cursor line by day. |
 | Sơn Trà · Camellia | `camellia` | Raspberry constants, peach functions and soft teal strings. |
 | Bắc Đẩu · Polaris | `polaris` | Silver stars against deep blue at night, clear skies and a peach horizon at dawn. |
 
