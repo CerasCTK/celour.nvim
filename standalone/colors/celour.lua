@@ -158,7 +158,7 @@ factories["celour.highlights.semantic"] = function()
         paint("@lsp.type.operator @lsp.type.string @lsp.type.comment @lsp.type.decorator")
 
         -- clangd marks skipped preprocessor branches as comment tokens.
-        paint("@lsp.type.comment.c @lsp.type.comment.cpp", "muted")
+        paint("@lsp.type.comment.c @lsp.type.comment.cpp", "inactive_code", "inactive_bg")
 
         link(
             "@type",
@@ -259,6 +259,7 @@ factories["celour"] = function()
         local git = c.git
         c.gutter = M.gutter(c, git)
         c.icon_roles = palettes.icon_roles(key)
+        c.inactive_code = c.inactive_code or c.muted
         c.git_deleted = git.deleted
         c.context_number = mix(c.muted, c.panel, 0.12)
         c.completion = mix(c.panel, c.menu, 0.15)
@@ -884,6 +885,8 @@ factories["celour.palettes.corona"] = function()
 
             -- Text
             muted = "#9E9E9E",
+            inactive_code = "#858585",
+            inactive_bg = "#18150F",
             subtle = "#B1B1B1",
             emphasis = "#E5E5E5",
             bright = "#F2F2F2",
@@ -940,6 +943,8 @@ factories["celour.palettes.corona"] = function()
 
             -- Text
             muted = "#504D46",
+            inactive_code = "#64615B",
+            inactive_bg = "#E8E2D5",
             subtle = "#44423E",
             emphasis = "#242320",
             bright = "#191815",

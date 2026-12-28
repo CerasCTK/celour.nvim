@@ -18,6 +18,8 @@ return {
 
         -- Text
         muted = "#9E9E9E",
+        inactive_code = "#858585",
+        inactive_bg = "#18150F",
         subtle = "#B1B1B1",
         emphasis = "#E5E5E5",
         bright = "#F2F2F2",
@@ -74,6 +76,8 @@ return {
 
         -- Text
         muted = "#504D46",
+        inactive_code = "#64615B",
+        inactive_bg = "#E8E2D5",
         subtle = "#44423E",
         emphasis = "#242320",
         bright = "#191815",

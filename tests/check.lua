@@ -235,6 +235,13 @@ local function check(key, mode)
         assert(not next(vim.api.nvim_get_hl(0, { name = name, create = false })), name)
     end
     local normal = hl("Normal")
+    local skipped = hl("@lsp.type.comment.cpp")
+    local ratio = contrast(skipped.fg, skipped.bg or normal.bg, 4.5, "Inactive C++")
+    contrast(skipped.fg, hl("CursorLine").bg, 4.5, "Inactive C++ on cursor line")
+    if key == "corona" then
+        assert(skipped.bg and skipped.bg ~= normal.bg)
+        assert(ratio < contrast(hl("Comment").fg, normal.bg, 7, "Comment"))
+    end
     assert(normal.bg == tonumber(p.bg:sub(2), 16))
     local bar, inactive = hl("WinBar"), hl("WinBarNC")
     local ctx, numbers = hl("TreesitterContext"), hl("TreesitterContextLineNumber")

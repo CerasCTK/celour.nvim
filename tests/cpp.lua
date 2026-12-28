@@ -43,9 +43,10 @@ for _, key in ipairs({ "corona", "ocean", "iris", "moss", "camellia", "polaris" 
         assert(cell(0, 9) == fg("Macro") and cell(1, 9) == fg("Macro"))
         assert(cell(2, 9) == fg("Number"))
         assert(cell(5, 0) == fg("Keyword") and cell(5, 10) == fg("Constant"), key .. " " .. mode)
-        local muted = fg("Comment")
-        assert(fg("@lsp.type.comment.c") == muted and not fg("@lsp.type.comment.lua"))
-        assert(cell(8, 4) ~= muted and cell(10, 4) == muted and cell(10, 0) == muted)
+        local inactive = fg("@lsp.type.comment.cpp")
+        assert(fg("@lsp.type.comment.c") == inactive and not fg("@lsp.type.comment.lua"))
+        assert((inactive ~= fg("Comment")) == (key == "corona"))
+        assert(cell(8, 4) ~= inactive and cell(10, 4) == inactive and cell(10, 0) == inactive)
         assert(not api.nvim__inspect_cell(1, 10, 4)[2].italic and api.nvim__inspect_cell(1, 4, 3)[2].italic)
         assert(cell(3, 10) == fg("String") and cell(4, 3) == fg("Comment"))
     end

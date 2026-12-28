@@ -6,7 +6,7 @@ return function(paint, link)
     paint("@lsp.type.operator @lsp.type.string @lsp.type.comment @lsp.type.decorator")
 
     -- clangd marks skipped preprocessor branches as comment tokens.
-    paint("@lsp.type.comment.c @lsp.type.comment.cpp", "muted")
+    paint("@lsp.type.comment.c @lsp.type.comment.cpp", "inactive_code", "inactive_bg")
 
     link(
         "@type",
