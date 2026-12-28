@@ -1,4 +1,4 @@
-return function(paint, link)
+return function(paint, link, p)
     -- Semantic tokens have higher priority than syntax. Leave ambiguous tokens
     -- transparent so a variable cannot repaint a constant, builtin or function.
     -- A readonly modifier alone does not distinguish const locals from constants.
@@ -6,7 +6,8 @@ return function(paint, link)
     paint("@lsp.type.operator @lsp.type.string @lsp.type.comment @lsp.type.decorator")
 
     -- clangd marks skipped preprocessor branches as comment tokens.
-    paint("@lsp.type.comment.c @lsp.type.comment.cpp", "inactive_code", "inactive_bg")
+    local style = p.inactive_bg and "nocombine" or nil
+    paint("@lsp.type.comment.c @lsp.type.comment.cpp", "inactive_code", "inactive_bg", style)
 
     link(
         "@type",

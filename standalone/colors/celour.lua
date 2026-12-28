@@ -150,7 +150,7 @@ factories["celour.highlights.git"] = function()
 end
 
 factories["celour.highlights.semantic"] = function()
-    return function(paint, link)
+    return function(paint, link, p)
         -- Semantic tokens have higher priority than syntax. Leave ambiguous tokens
         -- transparent so a variable cannot repaint a constant, builtin or function.
         -- A readonly modifier alone does not distinguish const locals from constants.
@@ -158,7 +158,8 @@ factories["celour.highlights.semantic"] = function()
         paint("@lsp.type.operator @lsp.type.string @lsp.type.comment @lsp.type.decorator")
 
         -- clangd marks skipped preprocessor branches as comment tokens.
-        paint("@lsp.type.comment.c @lsp.type.comment.cpp", "inactive_code", "inactive_bg")
+        local style = p.inactive_bg and "nocombine" or nil
+        paint("@lsp.type.comment.c @lsp.type.comment.cpp", "inactive_code", "inactive_bg", style)
 
         link(
             "@type",
@@ -176,7 +177,7 @@ factories["celour.highlights.semantic"] = function()
 end
 
 factories["celour.highlights.syntax"] = function()
-    return function(paint, link)
+    return function(paint, link, p)
         paint("Comment", "muted", nil, "italic")
         paint("Identifier Operator", "fg")
         paint("Delimiter", "delimiter")
@@ -216,6 +217,10 @@ factories["celour.highlights.syntax"] = function()
         paint("@markup.italic", "fg", nil, "italic")
         paint("@markup.strikethrough", nil, nil, "strikethrough")
         link("Operator", "@operator")
+        if p.operator then
+            paint("@operator.c @operator.cpp", "operator")
+            paint("@punctuation.delimiter.c @punctuation.delimiter.cpp", "fg")
+        end
         -- Lua table braces also receive the constructor capture.
         link("Delimiter", "@punctuation.bracket @punctuation.delimiter @constructor.lua")
         link("Identifier", "@character @variable.parameter @variable.parameter.builtin")
@@ -901,6 +906,7 @@ factories["celour.palettes.corona"] = function()
             string = "#C2C1BC",
             number = "#BFB9AC",
             special = "#E1D5B7",
+            operator = "#DEDEDE",
             delimiter = "#ABABAB",
 
             -- Diagnostics
@@ -959,6 +965,7 @@ factories["celour.palettes.corona"] = function()
             string = "#49473E",
             number = "#514839",
             special = "#604627",
+            operator = "#211F1D",
             delimiter = "#4D4A42",
 
             -- Diagnostics

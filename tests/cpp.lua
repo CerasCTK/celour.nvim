@@ -19,12 +19,21 @@ api.nvim_buf_set_lines(0, 0, -1, false, {
     "#else",
     "int def;",
     "#endif",
+    "void test() {",
+    '    std::cout << "Hello";',
+    '    printf("abc");',
+    "}",
 })
 vim.treesitter.start(0, "cpp")
 vim.treesitter.get_parser():parse()
 -- Simulate clangd's full-line token on the skipped branch.
 api.nvim_buf_set_extmark(0, api.nvim_create_namespace("celour-inactive"), 10, 0, {
     end_col = 8,
+    hl_group = "@lsp.type.comment.cpp",
+    priority = vim.hl.priorities.semantic_tokens,
+})
+api.nvim_buf_set_extmark(0, api.nvim_create_namespace("celour-inactive"), 14, 0, {
+    end_col = 18,
     hl_group = "@lsp.type.comment.cpp",
     priority = vim.hl.priorities.semantic_tokens,
 })
@@ -48,6 +57,13 @@ for _, key in ipairs({ "corona", "ocean", "iris", "moss", "camellia", "polaris" 
         assert((inactive ~= fg("Comment")) == (key == "corona"))
         assert(cell(8, 4) ~= inactive and cell(10, 4) == inactive and cell(10, 0) == inactive)
         assert(not api.nvim__inspect_cell(1, 10, 4)[2].italic and api.nvim__inspect_cell(1, 4, 3)[2].italic)
+        if key == "corona" then
+            assert(cell(13, 7) == fg("Normal") and cell(13, 24) == fg("Normal"))
+            assert(cell(13, 14) == fg("@operator.cpp") and cell(13, 14) ~= fg("Normal"))
+            assert(cell(14, 4) == inactive and not api.nvim__inspect_cell(1, 14, 4)[2].bold)
+        else
+            assert(cell(13, 7) == fg("Delimiter") and cell(13, 14) == fg("Operator"))
+        end
         assert(cell(3, 10) == fg("String") and cell(4, 3) == fg("Comment"))
     end
 end

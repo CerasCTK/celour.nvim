@@ -1,4 +1,4 @@
-return function(paint, link)
+return function(paint, link, p)
     paint("Comment", "muted", nil, "italic")
     paint("Identifier Operator", "fg")
     paint("Delimiter", "delimiter")
@@ -38,6 +38,10 @@ return function(paint, link)
     paint("@markup.italic", "fg", nil, "italic")
     paint("@markup.strikethrough", nil, nil, "strikethrough")
     link("Operator", "@operator")
+    if p.operator then
+        paint("@operator.c @operator.cpp", "operator")
+        paint("@punctuation.delimiter.c @punctuation.delimiter.cpp", "fg")
+    end
     -- Lua table braces also receive the constructor capture.
     link("Delimiter", "@punctuation.bracket @punctuation.delimiter @constructor.lua")
     link("Identifier", "@character @variable.parameter @variable.parameter.builtin")

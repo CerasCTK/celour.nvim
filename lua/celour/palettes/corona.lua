@@ -34,6 +34,7 @@ return {
         string = "#C2C1BC",
         number = "#BFB9AC",
         special = "#E1D5B7",
+        operator = "#DEDEDE",
         delimiter = "#ABABAB",
 
         -- Diagnostics
@@ -92,6 +93,7 @@ return {
         string = "#49473E",
         number = "#514839",
         special = "#604627",
+        operator = "#211F1D",
         delimiter = "#4D4A42",
 
         -- Diagnostics
