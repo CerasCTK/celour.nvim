@@ -13,9 +13,21 @@ api.nvim_buf_set_lines(0, 0, -1, false, {
     'auto s = "NULL";',
     "// NULL",
     "const int MAX_SIZE = 42;",
+    "#define ABC",
+    "#ifdef ABC",
+    "int abc;",
+    "#else",
+    "int def;",
+    "#endif",
 })
 vim.treesitter.start(0, "cpp")
 vim.treesitter.get_parser():parse()
+-- Simulate clangd's full-line token on the skipped branch.
+api.nvim_buf_set_extmark(0, api.nvim_create_namespace("celour-inactive"), 10, 0, {
+    end_col = 8,
+    hl_group = "@lsp.type.comment.cpp",
+    priority = vim.hl.priorities.semantic_tokens,
+})
 api.nvim__inspect_cell(1, 0, 0)
 local function cell(row, col)
     return api.nvim__inspect_cell(1, row, col)[2].foreground
@@ -31,6 +43,10 @@ for _, key in ipairs({ "corona", "ocean", "iris", "moss", "camellia", "polaris" 
         assert(cell(0, 9) == fg("Macro") and cell(1, 9) == fg("Macro"))
         assert(cell(2, 9) == fg("Number"))
         assert(cell(5, 0) == fg("Keyword") and cell(5, 10) == fg("Constant"), key .. " " .. mode)
+        local muted = fg("Comment")
+        assert(fg("@lsp.type.comment.c") == muted and not fg("@lsp.type.comment.lua"))
+        assert(cell(8, 4) ~= muted and cell(10, 4) == muted and cell(10, 0) == muted)
+        assert(not api.nvim__inspect_cell(1, 10, 4)[2].italic and api.nvim__inspect_cell(1, 4, 3)[2].italic)
         assert(cell(3, 10) == fg("String") and cell(4, 3) == fg("Comment"))
     end
 end

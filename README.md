@@ -212,6 +212,8 @@ You can look up the individual groups in the [integration modules](lua/celour/in
 
 One thing that bothered me was watching half a file change color as soon as the language server started. Celour lets the underlying syntax highlight show through for variables, properties, parameters, operators, strings, comments and decorators.
 
+In C and C++, clangd marks inactive preprocessor branches as comment tokens. Celour dims those lines without adding italics. If a branch looks unexpectedly dim, check which macros your build defines.
+
 A `readonly` modifier alone won’t change the color of a local variable. A name Tree-sitter already recognizes as a constant keeps its color. Enum members and macros still get the accent. The exact result depends on the language server and the parser. Run `:Inspect` over a token to see what Neovim received.
 
 ## Troubleshooting

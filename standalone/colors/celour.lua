@@ -157,6 +157,9 @@ factories["celour.highlights.semantic"] = function()
         paint("@lsp.type.variable @lsp.type.property @lsp.type.parameter")
         paint("@lsp.type.operator @lsp.type.string @lsp.type.comment @lsp.type.decorator")
 
+        -- clangd marks skipped preprocessor branches as comment tokens.
+        paint("@lsp.type.comment.c @lsp.type.comment.cpp", "muted")
+
         link(
             "@type",
             "@lsp.type.class @lsp.type.struct @lsp.type.type @lsp.type.enum @lsp.type.interface @lsp.type.typeParameter"
@@ -2023,6 +2026,7 @@ factories["celour.runtime.windows"] = function()
                 hl:find("TreesitterContext")
                 or hl:find("CelourPicker")
                 or hl:find("CelourNumb")
+                or hl:find("NoiceCmdlinePopup")
                 or hl:find("Backdrop")
                 or vim.bo[api.nvim_win_get_buf(win)].filetype == "notify"
             then
