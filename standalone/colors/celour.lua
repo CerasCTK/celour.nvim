@@ -411,6 +411,7 @@ factories["celour.integrations.extras"] = function()
             "CurSearch",
             "FlashLabel LeapLabelPrimary LeapLabelSecondary HopNextKey SneakLabel HlSearchLensCur IncSearchLensCur"
         )
+        link("CurSearch", "HlSearchNear HlSearchLensNear")
         link("Search", "FlashMatch LeapMatch HlSearchLens IncSearchLens BqfPreviewRange")
         link("Comment", "FlashBackdrop LeapBackdrop HopUnmatched")
         link("IncSearch", "FlashCurrent LeapLabelSelected UndoTreeCurrent UndoTreeCurrentNode")
