@@ -212,7 +212,7 @@ You can look up the individual groups in the [integration modules](lua/celour/in
 
 One thing that bothered me was watching half a file change color as soon as the language server started. Celour lets the underlying syntax highlight show through for variables, properties, parameters, operators, strings, comments and decorators.
 
-Markdown headings start with the brightest text on dark backgrounds and the darkest on light backgrounds. H3 uses the function color except in Corona, where it stays neutral. Checked boxes are bold, and link labels have a different color from URLs. The heading colors also work with render-markdown.nvim.
+Markdown headings start with the brightest text on dark backgrounds and the darkest on light backgrounds. H3 uses the function color except in Corona, where it stays neutral. H5 and H6 usually follow keywords and comments. Corona uses neutral shades where those colors lean warm. Checked boxes are bold, and link labels have a different color from URLs. The heading colors also work with render-markdown.nvim.
 
 Documentation comments use italics and docstrings use upright text. Each has its own color when Tree-sitter or the language server identifies it as documentation.
 
@@ -257,7 +257,7 @@ dofile(vim.fn.expand("~/src/celour.nvim/live.lua"))
 
 ### Edit a palette
 
-Use [ocean.lua](lua/celour/palettes/ocean.lua) as a template and register the new module in [palettes/init.lua](lua/celour/palettes/init.lua). Each mode has its own Git colors. Use `ui_accent` for dashboard headers, tabs, prompts and popup titles. The separate `accent` color is for constants in code.
+Use [ocean.lua](lua/celour/palettes/ocean.lua) as a template and register the new module in [palettes/init.lua](lua/celour/palettes/init.lua). Each mode has its own Git colors and a separate `comment_hint`. Annotation tags use the new palette’s function, number, keyword and string colors by default. Override their roles in `palettes/init.lua` if needed. Use `ui_accent` for dashboard headers, tabs, prompts and popup titles. The separate `accent` color is for constants in code.
 
 Shared editor groups live in [highlights](lua/celour/highlights). Plugin colors live in [integrations](lua/celour/integrations). Code that changes temporary editor settings belongs in [runtime](lua/celour/runtime) and registers cleanup through `state:on_stop()`.
 

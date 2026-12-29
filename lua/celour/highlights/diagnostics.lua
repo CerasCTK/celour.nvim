@@ -10,7 +10,7 @@ return function(paint, link)
     link("DiagnosticWarn", "WarningMsg @comment.warning")
     link("Todo", "@comment.todo")
     paint("@comment.note", "subtle", nil, "bold")
-    paint("@comment.info", "info", nil, "bold")
+    paint("@comment.info", "comment_info", nil, "bold")
     paint("@comment.hint", "comment_hint", nil, "bold")
     for name, tone in pairs({ Bad = "error", Cap = "warn", Rare = "info", Local = "subtle" }) do
         paint("Spell" .. name, nil, nil, "undercurl", tone)

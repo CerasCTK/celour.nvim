@@ -16,10 +16,14 @@ function M.gutter(c, git)
 end
 
 function M.palette()
-    local mode, key = vim.o.background, vim.g.celour_variant
+    local key = vim.g.celour_variant
+    if not palettes.profiles[key] then
+        key = "corona"
+    end
+    local mode = vim.o.background
     local c = vim.tbl_extend("force", {}, palettes.get(mode, key))
     local accents = vim.g.celour_ui_accent
-    local choice = type(accents) == "table" and accents[key or "corona"]
+    local choice = type(accents) == "table" and accents[key]
     local color = type(choice) == "table" and choice[mode] or choice
     if type(color) == "string" and color:match("^#%x%x%x%x%x%x$") then
         c.ui_accent = color
@@ -28,6 +32,11 @@ function M.palette()
     local git = c.git
     c.gutter = M.gutter(c, git)
     c.icon_roles = palettes.icon_roles(key)
+    c.heading_mid = c.heading_mid or c.func
+    c.heading_body = c.heading_body or c.fg
+    c.heading_minor = c.heading_minor or c.keyword
+    c.heading_last = c.heading_last or c.muted
+    c.comment_info = c.comment_info or c.info
     c.inactive_code = c.inactive_code or c.muted
     c.git_deleted = git.deleted
     c.context_number = mix(c.muted, c.panel, 0.12)

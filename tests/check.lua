@@ -1,15 +1,35 @@
 local root = vim.fn.getcwd()
 vim.opt.runtimepath:prepend(root)
 vim.o.termguicolors = true
+local function channel(rgb, shift)
+    local c = math.floor(rgb / 256 ^ shift) % 256 / 255
+    return c <= 0.04045 and c / 12.92 or ((c + 0.055) / 1.055) ^ 2.4
+end
+
 local function luminance(rgb)
-    local function channel(shift)
-        local c = math.floor(rgb / 256 ^ shift) % 256 / 255
-        return c <= 0.04045 and c / 12.92 or ((c + 0.055) / 1.055) ^ 2.4
-    end
-    return 0.2126 * channel(2) + 0.7152 * channel(1) + 0.0722 * channel(0)
+    return 0.2126 * channel(rgb, 2) + 0.7152 * channel(rgb, 1) + 0.0722 * channel(rgb, 0)
+end
+
+-- Compare perceived colors in OKLab. These thresholds are design choices for Celour.
+local function oklab(rgb)
+    local r, g, b = channel(rgb, 2), channel(rgb, 1), channel(rgb, 0)
+    local l = (0.41222147 * r + 0.53633254 * g + 0.05144599 * b) ^ (1 / 3)
+    local m = (0.21190350 * r + 0.68069955 * g + 0.10739696 * b) ^ (1 / 3)
+    local s = (0.08830246 * r + 0.28171884 * g + 0.62997870 * b) ^ (1 / 3)
+    return 0.210454 * l + 0.793618 * m - 0.004072 * s,
+        1.977998 * l - 2.428592 * m + 0.450594 * s,
+        0.025904 * l + 0.782772 * m - 0.808676 * s
+end
+
+local function distinct(first, second, minimum, label)
+    local l, a, b = oklab(first)
+    local x, y, z = oklab(second)
+    local distance = math.sqrt((l - x) ^ 2 + (a - y) ^ 2 + (b - z) ^ 2)
+    assert(distance >= minimum, ("%s: OKLab distance %.4f"):format(label, distance))
 end
 
 local palettes = require("celour.palettes")
+assert(palettes.annotation_roles("new_palette").todo == "func")
 local lsp_before = package.loaded["vim.lsp.protocol"]
 vim.cmd.colorscheme("celour")
 assert(package.loaded["vim.lsp.protocol"] == lsp_before, "Unexpected LSP startup")
@@ -98,6 +118,10 @@ local function check_markdown()
         local heading = hl(name)
         assert(heading.bold and not seen[heading.fg], name)
         seen[heading.fg] = true
+        if level > 1 then
+            local previous = hl("markdownH" .. (level - 1)).fg
+            distinct(previous, heading.fg, level == 5 and 0.04 or 0.027, name)
+        end
         assert(hl("markdownH" .. level).fg == heading.fg)
         assert(hl("RenderMarkdownH" .. level).fg == heading.fg)
         contrast(heading.fg, hl("Normal").bg, 7, name)
@@ -129,6 +153,12 @@ local function check_annotations()
         contrast(badge.fg, badge.bg, 4.5, tag)
         local tint = contrast(badge.bg, hl("Normal").bg, 1, tag)
         assert(tint > 1 and tint < 1.5, tag)
+    end
+    local hint, info, note = hl("@comment.hint").fg, hl("@comment.info").fg, hl("@comment.note").fg
+    distinct(info, note, 0.04, "INFO / NOTE")
+    distinct(hint, info, 0.05, "HINT / INFO")
+    for _, tag in ipairs({ "NOTE", "TODO", "HACK", "TEST", "PERF" }) do
+        distinct(hint, hl("TodoFg" .. tag).fg, 0.04, "HINT / " .. tag)
     end
     assert(vim.deep_equal(hl("@comment.todo"), hl("TodoBgTODO")))
     assert(hl("@comment.note").fg == hl("TodoFgNOTE").fg)

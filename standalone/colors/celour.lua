@@ -56,7 +56,7 @@ factories["celour.highlights.diagnostics"] = function()
         link("DiagnosticWarn", "WarningMsg @comment.warning")
         link("Todo", "@comment.todo")
         paint("@comment.note", "subtle", nil, "bold")
-        paint("@comment.info", "info", nil, "bold")
+        paint("@comment.info", "comment_info", nil, "bold")
         paint("@comment.hint", "comment_hint", nil, "bold")
         for name, tone in pairs({ Bad = "error", Cap = "warn", Rare = "info", Local = "subtle" }) do
             paint("Spell" .. name, nil, nil, "undercurl", tone)
@@ -217,8 +217,8 @@ factories["celour.highlights.syntax"] = function()
         paint("@comment.documentation", "doc_comment", nil, "italic")
         paint("@string.documentation", "docstring")
         link("Title", "@markup.heading @markup.strong")
-        local middle = p.heading_mid and "heading_mid" or "func"
-        for level, tone in ipairs({ "bright", "emphasis", middle, "fg", "type", "subtle" }) do
+        local headings = { "bright", "emphasis", "heading_mid", "heading_body", "heading_minor", "heading_last" }
+        for level, tone in ipairs(headings) do
             link("Title", "@markup.heading." .. level)
             local heading = "@markup.heading." .. level .. ".markdown"
             paint(heading, tone, nil, "bold")
@@ -267,10 +267,14 @@ factories["celour"] = function()
     end
 
     function M.palette()
-        local mode, key = vim.o.background, vim.g.celour_variant
+        local key = vim.g.celour_variant
+        if not palettes.profiles[key] then
+            key = "corona"
+        end
+        local mode = vim.o.background
         local c = vim.tbl_extend("force", {}, palettes.get(mode, key))
         local accents = vim.g.celour_ui_accent
-        local choice = type(accents) == "table" and accents[key or "corona"]
+        local choice = type(accents) == "table" and accents[key]
         local color = type(choice) == "table" and choice[mode] or choice
         if type(color) == "string" and color:match("^#%x%x%x%x%x%x$") then
             c.ui_accent = color
@@ -279,6 +283,11 @@ factories["celour"] = function()
         local git = c.git
         c.gutter = M.gutter(c, git)
         c.icon_roles = palettes.icon_roles(key)
+        c.heading_mid = c.heading_mid or c.func
+        c.heading_body = c.heading_body or c.fg
+        c.heading_minor = c.heading_minor or c.keyword
+        c.heading_last = c.heading_last or c.muted
+        c.comment_info = c.comment_info or c.info
         c.inactive_code = c.inactive_code or c.muted
         c.git_deleted = git.deleted
         c.context_number = mix(c.muted, c.panel, 0.12)
@@ -845,6 +854,7 @@ factories["celour.palettes.camellia"] = function()
             string = "#ACD0C6",
             doc_comment = "#DCA5B0",
             docstring = "#EEC7B4",
+            comment_hint = "#F7B6E1",
             number = "#D9B8D2",
             special = "#FFD1CC",
             delimiter = "#B99F9C",
@@ -904,6 +914,7 @@ factories["celour.palettes.camellia"] = function()
             string = "#20514B",
             doc_comment = "#81354F",
             docstring = "#673C32",
+            comment_hint = "#702049",
             number = "#64395D",
             special = "#722D36",
             delimiter = "#594845",
@@ -959,7 +970,8 @@ factories["celour.palettes.corona"] = function()
             inactive_bg = "#18150F",
             subtle = "#B1B1B1",
             emphasis = "#E5E5E5",
-            heading_mid = "#D8D8D8",
+            heading_mid = "#D6D6D6",
+            heading_body = "#C5C5C5",
             bright = "#F2F2F2",
             accent = "#E6C377",
             ui_accent = "#E6C377",
@@ -972,6 +984,8 @@ factories["celour.palettes.corona"] = function()
             string = "#C2C1BC",
             doc_comment = "#BDBDBD",
             docstring = "#D9D9D9",
+            comment_hint = "#F4F4F4",
+            comment_info = "#D0D0D0",
             number = "#BFB9AC",
             special = "#E1D5B7",
             operator = "#DEDEDE",
@@ -1021,7 +1035,10 @@ factories["celour.palettes.corona"] = function()
             inactive_bg = "#E8E2D5",
             subtle = "#44423E",
             emphasis = "#242320",
-            heading_mid = "#2A2825",
+            heading_mid = "#2D2C28",
+            heading_body = "#36342F",
+            heading_minor = "#42413D",
+            heading_last = "#504E4A",
             bright = "#191815",
             accent = "#714600",
             ui_accent = "#714600",
@@ -1034,6 +1051,8 @@ factories["celour.palettes.corona"] = function()
             string = "#49473E",
             doc_comment = "#403F3C",
             docstring = "#2A2927",
+            comment_hint = "#191815",
+            comment_info = "#302F2D",
             number = "#514839",
             special = "#604627",
             operator = "#211F1D",
@@ -1119,18 +1138,17 @@ factories["celour.palettes"] = function()
 
     local M = { profiles = profiles }
 
-    -- Keep annotation colors independent of documentation text and constants.
+    -- Resolve these roles against the selected palette's own colors.
+    local defaults = { todo = "func", hack = "number", perf = "keyword", test = "string" }
     local annotations = {
-        corona = { todo = "emphasis", hack = "type", perf = "keyword", test = "fg", comment_hint = "type" },
-        ocean = { todo = "func", hack = "number", perf = "keyword", test = "string", comment_hint = "func" },
-        iris = { todo = "func", hack = "number", perf = "keyword", test = "string", comment_hint = "type" },
-        moss = { todo = "keyword", hack = "number", perf = "func", test = "string", comment_hint = "keyword" },
-        camellia = { todo = "keyword", hack = "number", perf = "string", test = "special", comment_hint = "number" },
-        polaris = { todo = "func", hack = "number", perf = "keyword", test = "emphasis", comment_hint = "type" },
+        corona = { todo = "emphasis", hack = "type", perf = "keyword", test = "fg" },
+        moss = { todo = "keyword", hack = "number", perf = "func", test = "string" },
+        camellia = { todo = "keyword", hack = "number", perf = "string", test = "special" },
+        polaris = { todo = "func", hack = "number", perf = "keyword", test = "emphasis" },
     }
 
     function M.annotation_roles(key)
-        return annotations[key] or annotations.corona
+        return annotations[key] or defaults
     end
 
     local mono = {
@@ -1203,6 +1221,7 @@ factories["celour.palettes.iris"] = function()
             string = "#B8CBF7",
             doc_comment = "#B6ACDB",
             docstring = "#D7C6EF",
+            comment_hint = "#ECD2FF",
             number = "#E5BECF",
             special = "#DDD0FF",
             delimiter = "#B2A7C7",
@@ -1262,6 +1281,7 @@ factories["celour.palettes.iris"] = function()
             string = "#304A7C",
             doc_comment = "#504379",
             docstring = "#493465",
+            comment_hint = "#702962",
             number = "#693954",
             special = "#5A3E72",
             delimiter = "#554B63",
@@ -1327,6 +1347,7 @@ factories["celour.palettes.moss"] = function()
             string = "#DAD59D",
             doc_comment = "#A3C19A",
             docstring = "#CDE1AD",
+            comment_hint = "#C3ECAA",
             number = "#E1AF87",
             special = "#C8EFAD",
             delimiter = "#98AF92",
@@ -1386,6 +1407,7 @@ factories["celour.palettes.moss"] = function()
             string = "#66490D",
             doc_comment = "#395637",
             docstring = "#355115",
+            comment_hint = "#1E4019",
             number = "#743C1A",
             special = "#284E19",
             delimiter = "#43573B",
@@ -1451,6 +1473,7 @@ factories["celour.palettes.ocean"] = function()
             string = "#8CC2A7",
             doc_comment = "#79C6C0",
             docstring = "#A3D7E6",
+            comment_hint = "#8CE5C4",
             number = "#93B4DA",
             special = "#A6E5DC",
             delimiter = "#85A6B4",
@@ -1510,6 +1533,7 @@ factories["celour.palettes.ocean"] = function()
             string = "#14582C",
             doc_comment = "#005653",
             docstring = "#104B69",
+            comment_hint = "#004831",
             number = "#18467F",
             special = "#004D47",
             delimiter = "#295265",
@@ -1575,6 +1599,7 @@ factories["celour.palettes.polaris"] = function()
             string = "#C1B9F3",
             doc_comment = "#9EBDE2",
             docstring = "#F1D1C6",
+            comment_hint = "#BEDFFF",
             number = "#F3DADA",
             special = "#EBEAFF",
             delimiter = "#94ACD7",
@@ -1634,6 +1659,7 @@ factories["celour.palettes.polaris"] = function()
             string = "#59437C",
             doc_comment = "#244D71",
             docstring = "#773E36",
+            comment_hint = "#392F68",
             number = "#843940",
             special = "#763650",
             delimiter = "#384F71",
