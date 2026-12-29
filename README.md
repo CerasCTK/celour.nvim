@@ -196,7 +196,7 @@ Celour defines highlights ahead of time. You can install a supported plugin late
 | --- | --- |
 | Completion and messages | blink.cmp, nvim-cmp, Noice, nvim-notify |
 | Navigation and windows | Dropbar, nvim-navic, nvim-treesitter-context, numb.nvim, nvim-window-picker |
-| Files and search | Neo-tree, Snacks, Telescope, Oil, mini.files, mini.pick |
+| Files and search | Neo-tree, Snacks, Telescope, grug-far.nvim, Oil, mini.files, mini.pick |
 | Bars and icons | lualine, bufferline.nvim, mini.icons, mini.statusline, mini.tabline |
 | Git and indentation | Gitsigns, statuscol.nvim, mini.diff, Diffview, indent-blankline.nvim, mini.indentscope |
 | Dashboards | Alpha, Snacks, mini.starter |
@@ -280,6 +280,8 @@ Replace `PACK` with the directory containing your plugin checkouts. [tests/plugi
 
 ```sh
 nvim --clean -n -i NONE --headless -l tests/plugins.lua PACK
+nvim --clean -n -i NONE --headless -l tests/grug_far.lua PACK/grug-far.nvim
+nvim --clean -n -i NONE --headless -l tests/grug_far.lua PACK/grug-far.nvim standalone
 nvim --clean -n -i NONE --headless -l tests/windows.lua PACK
 nvim --clean -n -i NONE --headless -l tests/windows.lua PACK standalone
 nvim --clean -n -i NONE --headless -l tests/gutter.lua PACK

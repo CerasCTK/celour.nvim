@@ -3,6 +3,7 @@ local plugins = {
     "bufferline",
     "dropbar",
     "gitsigns",
+    "grug_far",
     "indent",
     "mini_icons",
     "navic",

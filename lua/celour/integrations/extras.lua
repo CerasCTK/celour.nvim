@@ -11,10 +11,7 @@ return function(paint, link)
         "FloatTitle",
         "TelescopeTitle TelescopePromptTitle TelescopePreviewTitle TelescopeResultsTitle MiniPickBorderText"
     )
-    link(
-        "Visual",
-        "TelescopeSelection MiniPickMatchCurrent TroublePreview BqfPreviewCursor SearchLens SpectreSearch GrugFarSearchMatch"
-    )
+    link("Visual", "TelescopeSelection MiniPickMatchCurrent TroublePreview BqfPreviewCursor SearchLens SpectreSearch")
     link("PmenuMatch", "TelescopeMatching MiniPickMatchRanges WhichKeyValue")
     link("Title", "TelescopePromptPrefix WhichKey WhichKeyGroup TroubleSource TroubleCount QuickerHeader")
     link("Directory", "OilDir OilDirIcon NvimTreeFolderName NvimTreeOpenedFolderName MiniFilesDirectory")
@@ -45,7 +42,7 @@ return function(paint, link)
     link("Title", "MiniFilesTitle TroubleTitle WhichKeyTitle")
     link("SnippetTabstop", "LuasnipInsertNodeActive LuasnipChoiceNodeActive NeogenSnippet")
     link("Added", "MiniDiffSignAdd DiffviewStatusAdded NvimTreeGitNew")
-    paint("SpectreReplace GrugFarReplacement NeotestPassed OverseerSUCCESS", "hint")
+    paint("SpectreReplace NeotestPassed OverseerSUCCESS", "hint")
     link("Removed", "MiniDiffSignDelete DiffviewStatusDeleted NvimTreeGitDeleted")
     paint("NeotestFailed OverseerFAILURE DapBreakpoint DapUIStop", "error")
     link("Changed", "MiniDiffSignChange DiffviewStatusModified NvimTreeGitDirty")

@@ -398,10 +398,7 @@ factories["celour.integrations.extras"] = function()
             "FloatTitle",
             "TelescopeTitle TelescopePromptTitle TelescopePreviewTitle TelescopeResultsTitle MiniPickBorderText"
         )
-        link(
-            "Visual",
-            "TelescopeSelection MiniPickMatchCurrent TroublePreview BqfPreviewCursor SearchLens SpectreSearch GrugFarSearchMatch"
-        )
+        link("Visual", "TelescopeSelection MiniPickMatchCurrent TroublePreview BqfPreviewCursor SearchLens SpectreSearch")
         link("PmenuMatch", "TelescopeMatching MiniPickMatchRanges WhichKeyValue")
         link("Title", "TelescopePromptPrefix WhichKey WhichKeyGroup TroubleSource TroubleCount QuickerHeader")
         link("Directory", "OilDir OilDirIcon NvimTreeFolderName NvimTreeOpenedFolderName MiniFilesDirectory")
@@ -432,7 +429,7 @@ factories["celour.integrations.extras"] = function()
         link("Title", "MiniFilesTitle TroubleTitle WhichKeyTitle")
         link("SnippetTabstop", "LuasnipInsertNodeActive LuasnipChoiceNodeActive NeogenSnippet")
         link("Added", "MiniDiffSignAdd DiffviewStatusAdded NvimTreeGitNew")
-        paint("SpectreReplace GrugFarReplacement NeotestPassed OverseerSUCCESS", "hint")
+        paint("SpectreReplace NeotestPassed OverseerSUCCESS", "hint")
         link("Removed", "MiniDiffSignDelete DiffviewStatusDeleted NvimTreeGitDeleted")
         paint("NeotestFailed OverseerFAILURE DapBreakpoint DapUIStop", "error")
         link("Changed", "MiniDiffSignChange DiffviewStatusModified NvimTreeGitDirty")
@@ -509,6 +506,33 @@ factories["celour.integrations.gitsigns"] = function()
     end
 end
 
+factories["celour.integrations.grug_far"] = function()
+    return function(paint, link)
+        link("Title", "GrugFarHelpWinHeader GrugFarResultsHeader GrugFarResultsCmdHeader")
+        link("NormalFloat", "GrugFarHelpWinActionDescription")
+        link("Special", "GrugFarHelpHeaderKey GrugFarHelpWinActionKey GrugFarResultsNumberLabel")
+        link("Identifier", "GrugFarHelpHeader GrugFarHelpWinActionText")
+        paint("GrugFarInputLabel GrugFarHelpWinActionPrefix", "ui_accent", nil, "bold")
+        link("Comment", "GrugFarInputPlaceholder GrugFarResultsLongLineStr")
+        link("Number", "GrugFarResultsStats")
+        link("ModeMsg", "GrugFarResultsActionMessage")
+
+        link("Directory", "GrugFarResultsPath")
+        link("LineNr", "GrugFarResultsLineNr GrugFarResultsColumnNr")
+        link("CursorLineNr", "GrugFarResultsCursorLineNo")
+        link("Delimiter", "GrugFarResultsNumbersSeparator GrugFarResultsDiffSeparatorIndicator")
+        link("Visual", "GrugFarVisualBufrange")
+        link("Search", "GrugFarResultsMatch")
+        link("CurSearch", "GrugFarCurrentMatch")
+
+        paint("GrugFarResultsMatchAdded", "bright", "add_word", "bold")
+        paint("GrugFarResultsMatchRemoved", "bright", "delete_word", "bold")
+        link("Added", "GrugFarResultsAddIndicator")
+        link("Removed", "GrugFarResultsRemoveIndicator")
+        link("Changed", "GrugFarResultsChangeIndicator")
+    end
+end
+
 factories["celour.integrations.indent"] = function()
     return function(paint, link)
         paint("IblIndent IblWhitespace MiniIndentscopeSymbolOff", "guide")
@@ -522,6 +546,7 @@ factories["celour.integrations"] = function()
         "bufferline",
         "dropbar",
         "gitsigns",
+        "grug_far",
         "indent",
         "mini_icons",
         "navic",
