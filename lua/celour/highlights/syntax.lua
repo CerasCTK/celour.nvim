@@ -29,7 +29,9 @@ return function(paint, link, p)
         "SpecialChar",
         "@string.escape @character.special @string.regexp @string.regex @string.special @string.special.symbol"
     )
-    link("Comment", "@comment @comment.documentation @markup.quote")
+    link("Comment", "@comment @markup.quote")
+    paint("@comment.documentation", "doc_comment", nil, "italic")
+    paint("@string.documentation", "docstring")
     link("Title", "@markup.heading @markup.strong")
     for level = 1, 6 do
         link("Title", "@markup.heading." .. level)

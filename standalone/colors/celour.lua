@@ -171,6 +171,8 @@ factories["celour.highlights.semantic"] = function()
         link("@keyword", "@lsp.type.keyword @lsp.type.modifier")
         link("@number", "@lsp.type.number @lsp.type.boolean")
         link("@string.regexp", "@lsp.type.regexp")
+        link("@comment.documentation", "@lsp.typemod.comment.documentation")
+        link("@string.documentation", "@lsp.typemod.string.documentation")
         paint("@lsp.mod.deprecated", nil, nil, "strikethrough")
         link("Comment", "@lsp.mod.unused")
     end
@@ -208,7 +210,9 @@ factories["celour.highlights.syntax"] = function()
             "SpecialChar",
             "@string.escape @character.special @string.regexp @string.regex @string.special @string.special.symbol"
         )
-        link("Comment", "@comment @comment.documentation @markup.quote")
+        link("Comment", "@comment @markup.quote")
+        paint("@comment.documentation", "doc_comment", nil, "italic")
+        paint("@string.documentation", "docstring")
         link("Title", "@markup.heading @markup.strong")
         for level = 1, 6 do
             link("Title", "@markup.heading." .. level)
@@ -808,6 +812,8 @@ factories["celour.palettes.camellia"] = function()
             func = "#FFB399",
             type = "#D8C0BC",
             string = "#ACD0C6",
+            doc_comment = "#DCA5B0",
+            docstring = "#F1C69F",
             number = "#D9B8D2",
             special = "#FFD1CC",
             delimiter = "#B99F9C",
@@ -865,6 +871,8 @@ factories["celour.palettes.camellia"] = function()
             func = "#843620",
             type = "#553D3F",
             string = "#20514B",
+            doc_comment = "#81354F",
+            docstring = "#743E16",
             number = "#64395D",
             special = "#722D36",
             delimiter = "#594845",
@@ -930,6 +938,8 @@ factories["celour.palettes.corona"] = function()
             func = "#E6E3DD",
             type = "#C8C8C8",
             string = "#C2C1BC",
+            doc_comment = "#A1BCC6",
+            docstring = "#D7C49F",
             number = "#BFB9AC",
             special = "#E1D5B7",
             operator = "#DEDEDE",
@@ -989,6 +999,8 @@ factories["celour.palettes.corona"] = function()
             func = "#201E1A",
             type = "#393833",
             string = "#49473E",
+            doc_comment = "#305365",
+            docstring = "#654418",
             number = "#514839",
             special = "#604627",
             operator = "#211F1D",
@@ -1142,6 +1154,8 @@ factories["celour.palettes.iris"] = function()
             func = "#DBB9FF",
             type = "#C5BDE4",
             string = "#B8CBF7",
+            doc_comment = "#96C5D2",
+            docstring = "#E8B5E8",
             number = "#E5BECF",
             special = "#DDD0FF",
             delimiter = "#B2A7C7",
@@ -1199,6 +1213,8 @@ factories["celour.palettes.iris"] = function()
             func = "#562189",
             type = "#4F3A6B",
             string = "#304A7C",
+            doc_comment = "#225464",
+            docstring = "#762E69",
             number = "#693954",
             special = "#5A3E72",
             delimiter = "#554B63",
@@ -1262,6 +1278,8 @@ factories["celour.palettes.moss"] = function()
             func = "#83D1A3",
             type = "#B9CEB1",
             string = "#DAD59D",
+            doc_comment = "#83C5B8",
+            docstring = "#BDE4A1",
             number = "#E1AF87",
             special = "#C8EFAD",
             delimiter = "#98AF92",
@@ -1319,6 +1337,8 @@ factories["celour.palettes.moss"] = function()
             func = "#00563A",
             type = "#324A2B",
             string = "#66490D",
+            doc_comment = "#12554E",
+            docstring = "#31570C",
             number = "#743C1A",
             special = "#284E19",
             delimiter = "#43573B",
@@ -1382,6 +1402,8 @@ factories["celour.palettes.ocean"] = function()
             func = "#73C6D4",
             type = "#A3BECD",
             string = "#8CC2A7",
+            doc_comment = "#79C6C0",
+            docstring = "#ADBFF3",
             number = "#93B4DA",
             special = "#A6E5DC",
             delimiter = "#85A6B4",
@@ -1439,6 +1461,8 @@ factories["celour.palettes.ocean"] = function()
             func = "#005762",
             type = "#164661",
             string = "#14582C",
+            doc_comment = "#005653",
+            docstring = "#384787",
             number = "#18467F",
             special = "#004D47",
             delimiter = "#295265",
@@ -1502,6 +1526,8 @@ factories["celour.palettes.polaris"] = function()
             func = "#7EC1FF",
             type = "#B2C6EC",
             string = "#C1B9F3",
+            doc_comment = "#88CCDE",
+            docstring = "#DCBDF1",
             number = "#F3DADA",
             special = "#EBEAFF",
             delimiter = "#94ACD7",
@@ -1559,6 +1585,8 @@ factories["celour.palettes.polaris"] = function()
             func = "#00518C",
             type = "#2C466A",
             string = "#59437C",
+            doc_comment = "#005369",
+            docstring = "#643674",
             number = "#843940",
             special = "#763650",
             delimiter = "#384F71",

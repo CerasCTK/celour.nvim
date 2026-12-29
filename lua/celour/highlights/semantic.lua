@@ -19,6 +19,8 @@ return function(paint, link, p)
     link("@keyword", "@lsp.type.keyword @lsp.type.modifier")
     link("@number", "@lsp.type.number @lsp.type.boolean")
     link("@string.regexp", "@lsp.type.regexp")
+    link("@comment.documentation", "@lsp.typemod.comment.documentation")
+    link("@string.documentation", "@lsp.typemod.string.documentation")
     paint("@lsp.mod.deprecated", nil, nil, "strikethrough")
     link("Comment", "@lsp.mod.unused")
 end

@@ -28,7 +28,9 @@ local function contrast(fg, bg, minimum, label)
 end
 
 local roles = {
-    muted = "Comment LineNr",
+    muted = "Comment @comment LineNr",
+    doc_comment = "@comment.documentation @lsp.typemod.comment.documentation",
+    docstring = "@string.documentation @lsp.typemod.string.documentation",
     fg = "Normal Identifier @variable",
     subtle = "PreProc",
     delimiter = "Delimiter @punctuation.bracket @punctuation.delimiter @constructor.lua",
@@ -84,6 +86,8 @@ local function check_typography(p)
     assert(hl("MatchParen").bg == tonumber(p.selection:sub(2), 16))
     assert(hl("MatchParen").fg == tonumber(p.bright:sub(2), 16))
     assert(hl("Comment").italic and hl("@comment.documentation").italic)
+    assert(not hl("@string.documentation").italic)
+    assert(p.doc_comment ~= p.muted and p.docstring ~= p.string and p.doc_comment ~= p.docstring)
     assert(hl("@lsp.mod.deprecated").strikethrough)
 end
 
