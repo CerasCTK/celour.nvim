@@ -212,6 +212,8 @@ You can look up the individual groups in the [integration modules](lua/celour/in
 
 One thing that bothered me was watching half a file change color as soon as the language server started. Celour lets the underlying syntax highlight show through for variables, properties, parameters, operators, strings, comments and decorators.
 
+Markdown headings use the palette accent for H1 and softer tones for the remaining levels. Checked boxes are bold, and link labels have a different color from URLs. The heading colors also work with render-markdown.nvim.
+
 Documentation comments use italics and docstrings use upright text. Each has its own color when Tree-sitter or the language server identifies it as documentation.
 
 In C and C++, clangd marks inactive preprocessor branches as comment tokens. Celour dims those lines without adding italics. If a branch looks unexpectedly dim, check which macros your build defines.

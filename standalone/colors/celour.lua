@@ -214,9 +214,16 @@ factories["celour.highlights.syntax"] = function()
         paint("@comment.documentation", "doc_comment", nil, "italic")
         paint("@string.documentation", "docstring")
         link("Title", "@markup.heading @markup.strong")
-        for level = 1, 6 do
+        for level, tone in ipairs({ "accent", "special", "emphasis", "fg", "type", "subtle" }) do
             link("Title", "@markup.heading." .. level)
+            local heading = "@markup.heading." .. level .. ".markdown"
+            paint(heading, tone, nil, "bold")
+            link(heading, "markdownH" .. level)
         end
+        paint("@markup.list.checked", "accent", nil, "bold")
+        paint("@markup.list.unchecked", "muted")
+        paint("@markup.link.label", "doc_comment", nil, "underline")
+        link("Special", "@markup.math")
         link("Underlined", "@markup.link @markup.link.url")
         paint("@markup.italic", "fg", nil, "italic")
         paint("@markup.strikethrough", nil, nil, "strikethrough")
@@ -464,8 +471,13 @@ factories["celour.integrations.extras"] = function()
         end
         for level = 1, 6 do
             paint("RenderMarkdownH" .. level .. "Bg", nil, "cursor_line")
-            link("Title", "RenderMarkdownH" .. level .. " markdownH" .. level)
+            link("markdownH" .. level, "RenderMarkdownH" .. level)
         end
+        link("@markup.list.checked", "RenderMarkdownChecked")
+        link("@markup.list.unchecked", "RenderMarkdownUnchecked")
+        link("Delimiter", "RenderMarkdownBullet RenderMarkdownTableRow")
+        link("Comment", "RenderMarkdownDash")
+        link("Title", "RenderMarkdownTableHead")
         link("CursorLine", "RenderMarkdownCode RenderMarkdownCodeInline")
         link("Type", "texCmd texMathCmd texEnvArgName")
         link("Special", "texMathZone texMathDelim")

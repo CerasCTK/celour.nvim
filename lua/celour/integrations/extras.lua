@@ -73,8 +73,13 @@ return function(paint, link)
     end
     for level = 1, 6 do
         paint("RenderMarkdownH" .. level .. "Bg", nil, "cursor_line")
-        link("Title", "RenderMarkdownH" .. level .. " markdownH" .. level)
+        link("markdownH" .. level, "RenderMarkdownH" .. level)
     end
+    link("@markup.list.checked", "RenderMarkdownChecked")
+    link("@markup.list.unchecked", "RenderMarkdownUnchecked")
+    link("Delimiter", "RenderMarkdownBullet RenderMarkdownTableRow")
+    link("Comment", "RenderMarkdownDash")
+    link("Title", "RenderMarkdownTableHead")
     link("CursorLine", "RenderMarkdownCode RenderMarkdownCodeInline")
     link("Type", "texCmd texMathCmd texEnvArgName")
     link("Special", "texMathZone texMathDelim")

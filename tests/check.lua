@@ -91,6 +91,28 @@ local function check_typography(p)
     assert(hl("@lsp.mod.deprecated").strikethrough)
 end
 
+local function check_markdown()
+    local seen = {}
+    for level = 1, 6 do
+        local name = "@markup.heading." .. level .. ".markdown"
+        local heading = hl(name)
+        assert(heading.bold and not seen[heading.fg], name)
+        seen[heading.fg] = true
+        assert(hl("markdownH" .. level).fg == heading.fg)
+        assert(hl("RenderMarkdownH" .. level).fg == heading.fg)
+        contrast(heading.fg, hl("Normal").bg, 7, name)
+        contrast(heading.fg, hl("RenderMarkdownH" .. level .. "Bg").bg, 4.5, name)
+    end
+    assert(hl("@markup.list.checked").fg ~= hl("@markup.list.unchecked").fg)
+    assert(hl("@markup.list.checked").bold and not hl("@markup.list.unchecked").bold)
+    assert(hl("@markup.link.label").underline)
+    assert(hl("@markup.link.label").fg ~= hl("@markup.link.url").fg)
+    for name in ("RenderMarkdownChecked RenderMarkdownUnchecked RenderMarkdownBullet RenderMarkdownDash"
+        .. " RenderMarkdownTableHead RenderMarkdownTableRow @markup.link.label @markup.math"):gmatch("%S+") do
+        contrast(hl(name).fg, hl("Normal").bg, 7, name)
+    end
+end
+
 local function check_windows()
     local hover = hl("DropBarMenuHoverEntry")
     local context = hl("DropBarMenuCurrentContext")
@@ -229,6 +251,7 @@ local function check(key, mode)
     check_completion(p)
     check_windows()
     check_typography(p)
+    check_markdown()
     local seen = {}
     for _, role in ipairs({ "accent", "string", "func", "keyword", "number" }) do
         assert(not seen[p[role]], key .. " duplicate color for " .. role)
