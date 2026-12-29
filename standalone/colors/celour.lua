@@ -194,7 +194,7 @@ factories["celour.highlights.syntax"] = function()
         paint("Number", "number")
         paint("Special", "special")
         paint("PreProc", "subtle")
-        paint("Todo", "bg", "fg", "bold")
+        paint("Todo", "todo", "todo_bg", "bold")
         link("Statement", "Conditional Repeat Label Exception")
         link("Type", "Typedef Structure StorageClass")
         link("PreProc", "Include Define PreCondit")
@@ -283,7 +283,12 @@ factories["celour"] = function()
         c.git_deleted = git.deleted
         c.context_number = mix(c.muted, c.panel, 0.12)
         c.completion = mix(c.panel, c.menu, 0.15)
-        c.comment_hint = mix(c.hint, c.fg, 0.25)
+        for role, tone in pairs(palettes.annotation_roles(key)) do
+            c[role] = c[tone]
+        end
+        for _, tone in ipairs({ "todo", "error", "warn", "subtle", "hack", "perf", "test" }) do
+            c[tone .. "_bg"] = mix(c.bg, c[tone], 0.12)
+        end
         c.float = c.bg
         c.rim = mix(c.border, c.ui_accent, 0.36)
         c.focus = mix(c.panel, c.menu, 0.12)
@@ -470,8 +475,17 @@ factories["celour.integrations.extras"] = function()
         paint("AlphaButtons", "fg")
         paint("AlphaShortcut", "bright", nil, "bold")
         paint("AlphaFooter", "muted")
-        for tag, tone in pairs({ FIX = "error", TODO = "info", NOTE = "subtle", HACK = "fg", WARN = "warn", PERF = "subtle", TEST = "fg" }) do
-            paint("TodoBg" .. tag, "bg", tone, "bold")
+        local tags = {
+            FIX = "error",
+            TODO = "todo",
+            NOTE = "subtle",
+            HACK = "hack",
+            WARN = "warn",
+            PERF = "perf",
+            TEST = "test",
+        }
+        for tag, tone in pairs(tags) do
+            paint("TodoBg" .. tag, tone, tone .. "_bg", "bold")
             paint("TodoFg" .. tag .. " TodoSign" .. tag, tone)
         end
         for level = 1, 6 do
@@ -1104,6 +1118,20 @@ factories["celour.palettes"] = function()
     }
 
     local M = { profiles = profiles }
+
+    -- Keep annotation colors independent of documentation text and constants.
+    local annotations = {
+        corona = { todo = "emphasis", hack = "type", perf = "keyword", test = "fg", comment_hint = "type" },
+        ocean = { todo = "func", hack = "number", perf = "keyword", test = "string", comment_hint = "func" },
+        iris = { todo = "func", hack = "number", perf = "keyword", test = "string", comment_hint = "type" },
+        moss = { todo = "keyword", hack = "number", perf = "func", test = "string", comment_hint = "keyword" },
+        camellia = { todo = "keyword", hack = "number", perf = "string", test = "special", comment_hint = "number" },
+        polaris = { todo = "func", hack = "number", perf = "keyword", test = "emphasis", comment_hint = "type" },
+    }
+
+    function M.annotation_roles(key)
+        return annotations[key] or annotations.corona
+    end
 
     local mono = {
         Azure = "fg",

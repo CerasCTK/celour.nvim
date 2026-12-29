@@ -67,8 +67,17 @@ return function(paint, link)
     paint("AlphaButtons", "fg")
     paint("AlphaShortcut", "bright", nil, "bold")
     paint("AlphaFooter", "muted")
-    for tag, tone in pairs({ FIX = "error", TODO = "info", NOTE = "subtle", HACK = "fg", WARN = "warn", PERF = "subtle", TEST = "fg" }) do
-        paint("TodoBg" .. tag, "bg", tone, "bold")
+    local tags = {
+        FIX = "error",
+        TODO = "todo",
+        NOTE = "subtle",
+        HACK = "hack",
+        WARN = "warn",
+        PERF = "perf",
+        TEST = "test",
+    }
+    for tag, tone in pairs(tags) do
+        paint("TodoBg" .. tag, tone, tone .. "_bg", "bold")
         paint("TodoFg" .. tag .. " TodoSign" .. tag, tone)
     end
     for level = 1, 6 do

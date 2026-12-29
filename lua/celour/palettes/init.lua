@@ -10,6 +10,20 @@ local profiles = {
 
 local M = { profiles = profiles }
 
+-- Keep annotation colors independent of documentation text and constants.
+local annotations = {
+    corona = { todo = "emphasis", hack = "type", perf = "keyword", test = "fg", comment_hint = "type" },
+    ocean = { todo = "func", hack = "number", perf = "keyword", test = "string", comment_hint = "func" },
+    iris = { todo = "func", hack = "number", perf = "keyword", test = "string", comment_hint = "type" },
+    moss = { todo = "keyword", hack = "number", perf = "func", test = "string", comment_hint = "keyword" },
+    camellia = { todo = "keyword", hack = "number", perf = "string", test = "special", comment_hint = "number" },
+    polaris = { todo = "func", hack = "number", perf = "keyword", test = "emphasis", comment_hint = "type" },
+}
+
+function M.annotation_roles(key)
+    return annotations[key] or annotations.corona
+end
+
 local mono = {
     Azure = "fg",
     Blue = "subtle",

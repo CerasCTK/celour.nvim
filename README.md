@@ -216,7 +216,7 @@ Markdown headings start with the brightest text on dark backgrounds and the dark
 
 Documentation comments use italics and docstrings use upright text. Each has its own color when Tree-sitter or the language server identifies it as documentation.
 
-When a Tree-sitter query marks NOTE, INFO or HINT in a comment, Celour highlights the tag in bold without a background. TODO keeps its filled background. Plugins such as todo-comments.nvim can highlight these tags independently.
+When a Tree-sitter query marks NOTE, INFO or HINT in a comment, Celour highlights the tag in bold without a background. TODO has a faint tint and a separate color from constants. Corona keeps routine tags neutral and reserves red and amber for fixes and warnings. With todo-comments.nvim, each keyword has a tinted background and matches its sign and text color. The plugin decides which keywords to highlight and treats INFO as an alias for NOTE by default.
 
 In C and C++, clangd marks inactive preprocessor branches as comment tokens. Celour dims those lines without adding italics. If a branch looks unexpectedly dim, check which macros your build defines.
 

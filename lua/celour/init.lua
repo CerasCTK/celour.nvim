@@ -32,7 +32,12 @@ function M.palette()
     c.git_deleted = git.deleted
     c.context_number = mix(c.muted, c.panel, 0.12)
     c.completion = mix(c.panel, c.menu, 0.15)
-    c.comment_hint = mix(c.hint, c.fg, 0.25)
+    for role, tone in pairs(palettes.annotation_roles(key)) do
+        c[role] = c[tone]
+    end
+    for _, tone in ipairs({ "todo", "error", "warn", "subtle", "hack", "perf", "test" }) do
+        c[tone .. "_bg"] = mix(c.bg, c[tone], 0.12)
+    end
     c.float = c.bg
     c.rim = mix(c.border, c.ui_accent, 0.36)
     c.focus = mix(c.panel, c.menu, 0.12)

@@ -123,7 +123,17 @@ local function check_annotations()
         contrast(h.fg, hl("Normal").bg, 7, name)
         contrast(h.fg, hl("CursorLine").bg, 4.5, name)
     end
-    assert(hl("@comment.todo").bg == hl("Todo").bg)
+    for _, tag in ipairs({ "FIX", "TODO", "NOTE", "HACK", "WARN", "PERF", "TEST" }) do
+        local badge = hl("TodoBg" .. tag)
+        assert(badge.bold and badge.fg == hl("TodoFg" .. tag).fg and badge.fg == hl("TodoSign" .. tag).fg, tag)
+        contrast(badge.fg, badge.bg, 4.5, tag)
+        local tint = contrast(badge.bg, hl("Normal").bg, 1, tag)
+        assert(tint > 1 and tint < 1.5, tag)
+    end
+    assert(vim.deep_equal(hl("@comment.todo"), hl("TodoBgTODO")))
+    assert(hl("@comment.note").fg == hl("TodoFgNOTE").fg)
+    assert(hl("@comment.error").fg == hl("TodoFgFIX").fg)
+    assert(hl("@comment.warning").fg == hl("TodoFgWARN").fg)
     assert(hl("@comment.error").fg == hl("DiagnosticError").fg)
     assert(hl("@comment.warning").fg == hl("DiagnosticWarn").fg)
 end
@@ -268,6 +278,16 @@ local function check(key, mode)
     check_typography(p)
     check_markdown()
     check_annotations()
+    for name in ("@comment.documentation @string.documentation @comment.hint @comment.info @markup.link.label"
+        .. " @markup.list.checked markdownH1 markdownH2 markdownH3 markdownH4 markdownH5 markdownH6"
+        .. " TodoBgTODO TodoBgNOTE TodoBgHACK TodoBgPERF TodoBgTEST"):gmatch("%S+") do
+        local color = hl(name).fg
+        assert(color ~= hl("Constant").fg, key .. " " .. name)
+        if key == "corona" then
+            local r, g, b = math.floor(color / 65536), math.floor(color / 256) % 256, color % 256
+            assert(math.max(r, g, b) - math.min(r, g, b) <= 8, name)
+        end
+    end
     local seen = {}
     for _, role in ipairs({ "accent", "string", "func", "keyword", "number" }) do
         assert(not seen[p[role]], key .. " duplicate color for " .. role)
