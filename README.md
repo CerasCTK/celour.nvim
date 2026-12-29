@@ -216,6 +216,8 @@ Markdown headings use the palette accent for H1 and softer tones for the remaini
 
 Documentation comments use italics and docstrings use upright text. Each has its own color when Tree-sitter or the language server identifies it as documentation.
 
+When a Tree-sitter query marks NOTE, INFO or HINT in a comment, Celour highlights the tag in bold without a background. TODO keeps its filled background. Plugins such as todo-comments.nvim can highlight these tags independently.
+
 In C and C++, clangd marks inactive preprocessor branches as comment tokens. Celour dims those lines without adding italics. If a branch looks unexpectedly dim, check which macros your build defines.
 
 A `readonly` modifier alone won’t change the color of a local variable. A name Tree-sitter already recognizes as a constant keeps its color. Enum members and macros still get the accent. The exact result depends on the language server and the parser. Run `:Inspect` over a token to see what Neovim received.

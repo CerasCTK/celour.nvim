@@ -113,6 +113,21 @@ local function check_markdown()
     end
 end
 
+local function check_annotations()
+    local seen = {}
+    for _, tag in ipairs({ "note", "info", "hint" }) do
+        local name = "@comment." .. tag
+        local h = hl(name)
+        assert(h.bold and not h.bg and not seen[h.fg], name)
+        seen[h.fg] = true
+        contrast(h.fg, hl("Normal").bg, 7, name)
+        contrast(h.fg, hl("CursorLine").bg, 4.5, name)
+    end
+    assert(hl("@comment.todo").bg == hl("Todo").bg)
+    assert(hl("@comment.error").fg == hl("DiagnosticError").fg)
+    assert(hl("@comment.warning").fg == hl("DiagnosticWarn").fg)
+end
+
 local function check_windows()
     local hover = hl("DropBarMenuHoverEntry")
     local context = hl("DropBarMenuCurrentContext")
@@ -252,6 +267,7 @@ local function check(key, mode)
     check_windows()
     check_typography(p)
     check_markdown()
+    check_annotations()
     local seen = {}
     for _, role in ipairs({ "accent", "string", "func", "keyword", "number" }) do
         assert(not seen[p[role]], key .. " duplicate color for " .. role)

@@ -54,7 +54,10 @@ factories["celour.highlights.diagnostics"] = function()
         end
         link("DiagnosticError", "Error ErrorMsg @comment.error")
         link("DiagnosticWarn", "WarningMsg @comment.warning")
-        link("Todo", "@comment.todo @comment.note")
+        link("Todo", "@comment.todo")
+        paint("@comment.note", "subtle", nil, "bold")
+        paint("@comment.info", "info", nil, "bold")
+        paint("@comment.hint", "comment_hint", nil, "bold")
         for name, tone in pairs({ Bad = "error", Cap = "warn", Rare = "info", Local = "subtle" }) do
             paint("Spell" .. name, nil, nil, "undercurl", tone)
         end
@@ -279,6 +282,7 @@ factories["celour"] = function()
         c.git_deleted = git.deleted
         c.context_number = mix(c.muted, c.panel, 0.12)
         c.completion = mix(c.panel, c.menu, 0.15)
+        c.comment_hint = mix(c.hint, c.fg, 0.25)
         c.float = c.bg
         c.rim = mix(c.border, c.ui_accent, 0.36)
         c.focus = mix(c.panel, c.menu, 0.12)

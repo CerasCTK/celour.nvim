@@ -32,6 +32,7 @@ function M.palette()
     c.git_deleted = git.deleted
     c.context_number = mix(c.muted, c.panel, 0.12)
     c.completion = mix(c.panel, c.menu, 0.15)
+    c.comment_hint = mix(c.hint, c.fg, 0.25)
     c.float = c.bg
     c.rim = mix(c.border, c.ui_accent, 0.36)
     c.focus = mix(c.panel, c.menu, 0.12)
