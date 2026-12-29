@@ -305,6 +305,12 @@ local function check(key, mode)
     assert(hl("FloatTitle").fg == ui and hl("NeoTreeRootName").fg == ui)
     check_completion(p)
     check_windows()
+    assert(vim.api.nvim_get_hl(0, { name = "LeapLabel" }).link == "CurSearch")
+    assert(vim.api.nvim_get_hl(0, { name = "LeapMatch" }).link == "Search")
+    -- Defining LeapBackdrop opts users into dimming, even with a simple link.
+    for _, name in ipairs({ "LeapBackdrop", "LeapLabelDimmed", "LeapLabelPrimary", "LeapLabelSecondary", "LeapLabelSelected" }) do
+        assert(not next(vim.api.nvim_get_hl(0, { name = name, create = false })), name)
+    end
     check_typography(p)
     check_markdown()
     check_annotations()

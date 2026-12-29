@@ -17,14 +17,11 @@ return function(paint, link)
     link("Directory", "OilDir OilDirIcon NvimTreeFolderName NvimTreeOpenedFolderName MiniFilesDirectory")
     link("Comment", "OilHidden OilLinkTarget TroubleLocation QuickerFilename")
     link("Function", "NvimTreeRootFolder MiniFilesTitleFocused")
-    link(
-        "CurSearch",
-        "FlashLabel LeapLabelPrimary LeapLabelSecondary HopNextKey SneakLabel HlSearchLensCur IncSearchLensCur"
-    )
+    link("CurSearch", "FlashLabel LeapLabel HopNextKey SneakLabel HlSearchLensCur IncSearchLensCur")
     link("CurSearch", "HlSearchNear HlSearchLensNear")
     link("Search", "FlashMatch LeapMatch HlSearchLens IncSearchLens BqfPreviewRange")
-    link("Comment", "FlashBackdrop LeapBackdrop HopUnmatched")
-    link("IncSearch", "FlashCurrent LeapLabelSelected UndoTreeCurrent UndoTreeCurrentNode")
+    link("Comment", "FlashBackdrop HopUnmatched")
+    link("IncSearch", "FlashCurrent UndoTreeCurrent UndoTreeCurrentNode")
     link("Special", "UndoTreeSaved UndoTreeHead BookmarkSign MarkSign NumMark")
     link(
         "Visual",
