@@ -217,13 +217,14 @@ factories["celour.highlights.syntax"] = function()
         paint("@comment.documentation", "doc_comment", nil, "italic")
         paint("@string.documentation", "docstring")
         link("Title", "@markup.heading @markup.strong")
-        for level, tone in ipairs({ "accent", "special", "emphasis", "fg", "type", "subtle" }) do
+        local middle = p.heading_mid and "heading_mid" or "func"
+        for level, tone in ipairs({ "bright", "emphasis", middle, "fg", "type", "subtle" }) do
             link("Title", "@markup.heading." .. level)
             local heading = "@markup.heading." .. level .. ".markdown"
             paint(heading, tone, nil, "bold")
             link(heading, "markdownH" .. level)
         end
-        paint("@markup.list.checked", "accent", nil, "bold")
+        paint("@markup.list.checked", "emphasis", nil, "bold")
         paint("@markup.list.unchecked", "muted")
         paint("@markup.link.label", "doc_comment", nil, "underline")
         link("Special", "@markup.math")
@@ -944,6 +945,7 @@ factories["celour.palettes.corona"] = function()
             inactive_bg = "#18150F",
             subtle = "#B1B1B1",
             emphasis = "#E5E5E5",
+            heading_mid = "#D8D8D8",
             bright = "#F2F2F2",
             accent = "#E6C377",
             ui_accent = "#E6C377",
@@ -1005,6 +1007,7 @@ factories["celour.palettes.corona"] = function()
             inactive_bg = "#E8E2D5",
             subtle = "#44423E",
             emphasis = "#242320",
+            heading_mid = "#2A2825",
             bright = "#191815",
             accent = "#714600",
             ui_accent = "#714600",

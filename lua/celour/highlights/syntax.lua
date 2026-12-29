@@ -33,13 +33,14 @@ return function(paint, link, p)
     paint("@comment.documentation", "doc_comment", nil, "italic")
     paint("@string.documentation", "docstring")
     link("Title", "@markup.heading @markup.strong")
-    for level, tone in ipairs({ "accent", "special", "emphasis", "fg", "type", "subtle" }) do
+    local middle = p.heading_mid and "heading_mid" or "func"
+    for level, tone in ipairs({ "bright", "emphasis", middle, "fg", "type", "subtle" }) do
         link("Title", "@markup.heading." .. level)
         local heading = "@markup.heading." .. level .. ".markdown"
         paint(heading, tone, nil, "bold")
         link(heading, "markdownH" .. level)
     end
-    paint("@markup.list.checked", "accent", nil, "bold")
+    paint("@markup.list.checked", "emphasis", nil, "bold")
     paint("@markup.list.unchecked", "muted")
     paint("@markup.link.label", "doc_comment", nil, "underline")
     link("Special", "@markup.math")
