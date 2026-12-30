@@ -195,7 +195,7 @@ Celour defines highlights ahead of time. You can install a supported plugin late
 | Area | Plugins |
 | --- | --- |
 | Completion and messages | blink.cmp, nvim-cmp, Noice, nvim-notify |
-| Navigation and windows | Leap, Dropbar, nvim-navic, nvim-treesitter-context, numb.nvim, nvim-window-picker |
+| Navigation and windows | [bookmarks.nvim](https://github.com/tomasky/bookmarks.nvim), Leap, Dropbar, nvim-navic, nvim-treesitter-context, numb.nvim, nvim-window-picker |
 | Files and search | Neo-tree, Snacks, Telescope, grug-far.nvim, Oil, mini.files, mini.pick |
 | Bars and icons | lualine, bufferline.nvim, mini.icons, mini.statusline, mini.tabline |
 | Git and indentation | Gitsigns, statuscol.nvim, mini.diff, Diffview, indent-blankline.nvim, mini.indentscope |
@@ -204,6 +204,7 @@ Celour defines highlights ahead of time. You can install a supported plugin late
 You can look up the individual groups in the [integration modules](lua/celour/integrations).
 
 - **lualine** picks up [Celour’s theme](lua/lualine/themes/celour.lua) with `options.theme = "auto"`. This also lets it follow you when you switch colorschemes.
+- **bookmarks.nvim** uses the palette’s UI accent for plain bookmarks and its string color for annotations. To highlight line numbers, tint lines or show notes at the end of a line, enable `numhl`, `linehl` or `virt_text` in the plugin’s setup.
 - **Leap** uses `CurSearch` for labels and `Search` for matches. Leap handles dimmed labels and leaves the backdrop off unless you enable it.
 - **Bufferline** keeps your custom highlights. Celour skips the slanted tab adjustments if you supply a highlights table or set `themable = false`.
 - **Gitsigns** uses softer colors for staged changes. A line with both changes and deletions gets a shade between the two. Choose the symbols in Gitsigns.
@@ -287,6 +288,8 @@ Replace `PACK` with the directory containing your plugin checkouts. [tests/plugi
 
 ```sh
 nvim --clean -n -i NONE --headless -l tests/plugins.lua PACK
+nvim --clean -n -i NONE --headless -l tests/bookmarks.lua PACK/bookmarks.nvim
+nvim --clean -n -i NONE --headless -l tests/bookmarks.lua PACK/bookmarks.nvim standalone
 nvim --clean -n -i NONE --headless -l tests/grug_far.lua PACK/grug-far.nvim
 nvim --clean -n -i NONE --headless -l tests/grug_far.lua PACK/grug-far.nvim standalone
 nvim --clean -n -i NONE --headless -l tests/windows.lua PACK

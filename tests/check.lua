@@ -309,6 +309,19 @@ local function check(key, mode)
     end
     assert(hl("CelourBufferActive").sp == ui)
     assert(hl("FloatTitle").fg == ui and hl("NeoTreeRootName").fg == ui)
+    assert(hl("BookMarksAdd").fg == ui)
+    assert(hl("BookMarksAnn").fg ~= ui)
+    for _, kind in ipairs({ "BookMarksAdd", "BookMarksAnn" }) do
+        local sign = hl(kind)
+        local line = hl(kind .. "Ln")
+        assert(sign.bold and vim.deep_equal(sign, hl(kind .. "Nr")))
+        assert(line.bg and not line.fg, kind)
+        contrast(sign.fg, line.bg, 4.5, kind)
+    end
+    assert(hl("BookMarksAddLn").bg ~= hl("BookMarksAnnLn").bg)
+    local annotation = hl("BookMarksVirtText")
+    assert(annotation.italic and annotation.fg == hl("BookMarksAnn").fg)
+    contrast(annotation.fg, hl("Normal").bg, 7, "Bookmark annotation")
     check_completion(p)
     check_windows()
     assert(vim.api.nvim_get_hl(0, { name = "LeapLabel" }).link == "CurSearch")
@@ -404,6 +417,8 @@ local function check(key, mode)
                 "DiffDelete",
                 "DiffAdd",
                 "LspReferenceRead",
+                "BookMarksAddLn",
+                "BookMarksAnnLn",
             }) do
                 contrast(fg, hl(surface).bg, 4.5, name .. " on " .. surface)
             end

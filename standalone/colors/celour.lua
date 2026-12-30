@@ -385,6 +385,16 @@ factories["celour.integrations.blink"] = function()
     end
 end
 
+factories["celour.integrations.bookmarks"] = function()
+    return function(paint)
+        paint("BookMarksAdd BookMarksAddNr", "ui_accent", nil, "bold")
+        paint("BookMarksAnn BookMarksAnnNr", "string", nil, "bold")
+        paint("BookMarksVirtText", "string", nil, "italic")
+        paint("BookMarksAddLn", nil, "panel")
+        paint("BookMarksAnnLn", nil, "focus")
+    end
+end
+
 factories["celour.integrations.bufferline"] = function()
     return function(paint, link, p)
         vim.api.nvim_set_hl(0, "CelourBufferStrip", { bg = p.tab_strip })
@@ -585,6 +595,7 @@ end
 factories["celour.integrations"] = function()
     local plugins = {
         "blink",
+        "bookmarks",
         "bufferline",
         "dropbar",
         "gitsigns",
