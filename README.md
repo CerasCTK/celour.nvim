@@ -150,7 +150,7 @@ Use a palette key and a six-digit hex color. Leave out a background or palette t
 
 ### Floating windows
 
-Glass is on by default. Celour uses the editor background inside floating windows and applies a small amount of blending to Blink, LSP, Telescope, NUI, Noice and other supported popups. The border shape comes from Neovim or the plugin that opens the window.
+Glass is on by default. Celour uses the editor background inside floating windows and applies a small amount of blending to Blink, LSP, Telescope, NUI, Noice and other supported popups. Noice keeps its own `winblend` for mini messages and the command line popup. The border shape comes from Neovim or the plugin that opens the window.
 
 ```lua
 vim.g.celour_glass = 8

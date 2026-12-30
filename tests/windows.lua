@@ -51,6 +51,8 @@ api.nvim_win_call(telescope, function()
 end)
 check(telescope, 8, "Telescope preview reload")
 api.nvim_win_close(telescope, true)
+local mini = popup("NoiceMini")
+vim.wo[mini].winblend = 30
 local context = popup("TreesitterContext")
 local backdrop = popup("SnacksBackdrop")
 for _, key in ipairs({ "corona", "ocean", "iris", "moss", "camellia", "polaris" }) do
@@ -58,6 +60,7 @@ for _, key in ipairs({ "corona", "ocean", "iris", "moss", "camellia", "polaris" 
         vim.o.background = mode
         vim.cmd("Celour " .. key)
         check(win, 8, key)
+        assert(vim.wo[mini].winblend == 30, "NoiceMini: " .. key .. " " .. mode)
         assert(hl("NormalFloat").bg == hl("Normal").bg)
         assert(hl("FloatBorder").bg == hl("Normal").bg)
         assert(hl("AlphaHeader").fg == hl("SnacksDashboardHeader").fg)
@@ -67,9 +70,12 @@ for _, key in ipairs({ "corona", "ocean", "iris", "moss", "camellia", "polaris" 
     end
 end
 assert(vim.wo[context].winblend == 0 and vim.wo[backdrop].winblend == 0)
+vim.wo[mini].winblend = 45
 vim.g.celour_glass = 17
 vim.cmd("Celour")
 check(win, 17, "custom")
+assert(vim.wo[mini].winblend == 45, "custom NoiceMini blend")
+api.nvim_win_close(mini, true)
 vim.g.celour_glass = 0
 vim.cmd("Celour")
 check(win, initial, "off")
