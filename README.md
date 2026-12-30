@@ -213,7 +213,7 @@ You can look up the individual groups in the [integration modules](lua/celour/in
 
 One thing that bothered me was watching half a file change color as soon as the language server started. Celour lets the underlying syntax highlight show through for variables, properties, parameters, operators, strings, comments and decorators.
 
-Markdown headings start with the brightest text on dark backgrounds and the darkest on light backgrounds. H3 uses the function color except in Corona, where it stays neutral. H5 and H6 usually follow keywords and comments. Corona uses neutral shades where those colors lean warm. Checked boxes are bold, and link labels have a different color from URLs. The heading colors also work with render-markdown.nvim.
+Markdown headings start with the brightest text on dark backgrounds and the darkest on light backgrounds. H3 uses the function color except in Corona, where it stays neutral. H5 and H6 usually follow keywords and comments. Corona uses neutral shades where those colors lean warm. Checked boxes are bold, and link labels have a different color from URLs. With render-markdown.nvim, the line background is strongest at H1 and fades toward the editor background at H6. To adjust it, edit the six colors in the palette’s `heading_bg` list in H1–H6 order.
 
 Documentation comments use italics and docstrings use upright text. Each has its own color when Tree-sitter or the language server identifies it as documentation.
 

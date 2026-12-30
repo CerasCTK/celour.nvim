@@ -113,6 +113,8 @@ end
 
 local function check_markdown()
     local seen = {}
+    local normal = hl("Normal").bg
+    local previous_contrast = math.huge
     for level = 1, 6 do
         local name = "@markup.heading." .. level .. ".markdown"
         local heading = hl(name)
@@ -124,8 +126,12 @@ local function check_markdown()
         end
         assert(hl("markdownH" .. level).fg == heading.fg)
         assert(hl("RenderMarkdownH" .. level).fg == heading.fg)
-        contrast(heading.fg, hl("Normal").bg, 7, name)
-        contrast(heading.fg, hl("RenderMarkdownH" .. level .. "Bg").bg, 4.5, name)
+        local bg = hl("RenderMarkdownH" .. level .. "Bg").bg
+        contrast(heading.fg, normal, 7, name)
+        contrast(heading.fg, bg, 4.5, name)
+        local weight = contrast(bg, normal, 1, name)
+        assert(weight > 1 and weight < previous_contrast, name .. " background hierarchy")
+        previous_contrast = weight
     end
     assert(hl("@markup.list.checked").fg ~= hl("@markup.list.unchecked").fg)
     assert(hl("@markup.list.checked").bold and not hl("@markup.list.unchecked").bold)

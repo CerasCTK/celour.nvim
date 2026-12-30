@@ -1,4 +1,4 @@
-return function(paint, link)
+return function(paint, link, p)
     link(
         "NormalFloat",
         "TelescopeNormal TelescopePromptNormal TelescopePreviewNormal TelescopeResultsNormal LazyNormal MasonNormal TroubleNormal WhichKeyNormal MiniPickNormal"
@@ -77,9 +77,10 @@ return function(paint, link)
         paint("TodoBg" .. tag, tone, tone .. "_bg", "bold")
         paint("TodoFg" .. tag .. " TodoSign" .. tag, tone)
     end
-    for level = 1, 6 do
-        paint("RenderMarkdownH" .. level .. "Bg", nil, "cursor_line")
-        link("markdownH" .. level, "RenderMarkdownH" .. level)
+    for level, bg in ipairs(p.heading_bg) do
+        local group = "RenderMarkdownH" .. level
+        vim.api.nvim_set_hl(0, group .. "Bg", { bg = bg })
+        link("markdownH" .. level, group)
     end
     link("@markup.list.checked", "RenderMarkdownChecked")
     link("@markup.list.unchecked", "RenderMarkdownUnchecked")

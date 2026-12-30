@@ -415,7 +415,7 @@ factories["celour.integrations.dropbar"] = function()
 end
 
 factories["celour.integrations.extras"] = function()
-    return function(paint, link)
+    return function(paint, link, p)
         link(
             "NormalFloat",
             "TelescopeNormal TelescopePromptNormal TelescopePreviewNormal TelescopeResultsNormal LazyNormal MasonNormal TroubleNormal WhichKeyNormal MiniPickNormal"
@@ -494,9 +494,10 @@ factories["celour.integrations.extras"] = function()
             paint("TodoBg" .. tag, tone, tone .. "_bg", "bold")
             paint("TodoFg" .. tag .. " TodoSign" .. tag, tone)
         end
-        for level = 1, 6 do
-            paint("RenderMarkdownH" .. level .. "Bg", nil, "cursor_line")
-            link("markdownH" .. level, "RenderMarkdownH" .. level)
+        for level, bg in ipairs(p.heading_bg) do
+            local group = "RenderMarkdownH" .. level
+            vim.api.nvim_set_hl(0, group .. "Bg", { bg = bg })
+            link("markdownH" .. level, group)
         end
         link("@markup.list.checked", "RenderMarkdownChecked")
         link("@markup.list.unchecked", "RenderMarkdownUnchecked")
@@ -825,6 +826,7 @@ factories["celour.palettes.camellia"] = function()
             fg = "#E8D5CF",
             panel = "#271B1D",
             cursor_line = "#302123",
+            heading_bg = { "#69283A", "#572535", "#462432", "#3C2028", "#321C20", "#29191C" },
             selection = "#603B3C",
             border = "#906E70",
             guide = "#493236",
@@ -885,6 +887,7 @@ factories["celour.palettes.camellia"] = function()
             fg = "#42282C",
             panel = "#F1E5DD",
             cursor_line = "#EEE1D8",
+            heading_bg = { "#F3B5BE", "#F8C9C8", "#FAD8D0", "#FCE3DA", "#FCEAE2", "#FEF1EB" },
             selection = "#E2BFB6",
             border = "#876C67",
             guide = "#DAC0B8",
@@ -951,6 +954,7 @@ factories["celour.palettes.corona"] = function()
             fg = "#CCCCCC",
             panel = "#121212",
             cursor_line = "#181818",
+            heading_bg = { "#50432C", "#403932", "#333333", "#292929", "#202020", "#171717" },
             selection = "#424242",
             border = "#717171",
             guide = "#343434",
@@ -1016,6 +1020,7 @@ factories["celour.palettes.corona"] = function()
             fg = "#302E2B",
             panel = "#ECE9E2",
             cursor_line = "#E7E3DA",
+            heading_bg = { "#D6B981", "#DCC9A6", "#DAD3C4", "#E1DDD4", "#E8E4DB", "#EEECE5" },
             selection = "#CFC5AD",
             border = "#797368",
             guide = "#CAC5B9",
@@ -1192,6 +1197,7 @@ factories["celour.palettes.iris"] = function()
             fg = "#DAD6E7",
             panel = "#1D172B",
             cursor_line = "#251E35",
+            heading_bg = { "#503474", "#402C60", "#352551", "#2E2144", "#251C37", "#1E182D" },
             selection = "#4D3A68",
             border = "#80729F",
             guide = "#3D334F",
@@ -1252,6 +1258,7 @@ factories["celour.palettes.iris"] = function()
             fg = "#352943",
             panel = "#ECE6F4",
             cursor_line = "#E7DFF1",
+            heading_bg = { "#CDB2EB", "#D6C1F1", "#DCD0F5", "#E4DAF5", "#EBE2F7", "#EEEAF7" },
             selection = "#CDBAE5",
             border = "#79648D",
             guide = "#CEBFDF",
@@ -1318,6 +1325,7 @@ factories["celour.palettes.moss"] = function()
             fg = "#CDDCC4",
             panel = "#102319",
             cursor_line = "#193322",
+            heading_bg = { "#354F25", "#274528", "#1D3B27", "#183323", "#122B1C", "#0E2217" },
             selection = "#365738",
             border = "#638567",
             guide = "#284632",
@@ -1378,6 +1386,7 @@ factories["celour.palettes.moss"] = function()
             fg = "#233B25",
             panel = "#E5F4D6",
             cursor_line = "#F9ECB5",
+            heading_bg = { "#B5D188", "#C6DD9F", "#D4E7B7", "#DFECC9", "#E6F1D8", "#EDF5E0" },
             selection = "#B9DF9F",
             border = "#5C7D45",
             guide = "#C0DBA8",
@@ -1444,6 +1453,7 @@ factories["celour.palettes.ocean"] = function()
             fg = "#AFC7D1",
             panel = "#041722",
             cursor_line = "#062233",
+            heading_bg = { "#044E60", "#053F54", "#06344A", "#072C38", "#06232D", "#041B23" },
             selection = "#10445A",
             border = "#396F85",
             guide = "#0E3041",
@@ -1504,6 +1514,7 @@ factories["celour.palettes.ocean"] = function()
             fg = "#073650",
             panel = "#D1F6FA",
             cursor_line = "#BDEFF6",
+            heading_bg = { "#8DCDE9", "#A4DAEE", "#B3E6EC", "#C5EFED", "#D4F3EE", "#E0F8F6" },
             selection = "#83D4E9",
             border = "#247990",
             guide = "#9ADFED",
@@ -1570,6 +1581,7 @@ factories["celour.palettes.polaris"] = function()
             fg = "#C6D4EF",
             panel = "#0B1942",
             cursor_line = "#112457",
+            heading_bg = { "#213F81", "#1B356F", "#182D5C", "#14264F", "#0F1E42", "#0B1636" },
             selection = "#284487",
             border = "#577AC1",
             guide = "#1D356C",
@@ -1630,6 +1642,7 @@ factories["celour.palettes.polaris"] = function()
             fg = "#192F53",
             panel = "#DBECFF",
             cursor_line = "#D1E7FF",
+            heading_bg = { "#A8C7F7", "#BCD5FC", "#CDDFFA", "#D9E6FC", "#E2EEFC", "#E9F2FE" },
             selection = "#A4C8F6",
             border = "#486DA1",
             guide = "#ABCBEF",
