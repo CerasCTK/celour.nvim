@@ -48,7 +48,7 @@ local function contrast(fg, bg, minimum, label)
 end
 
 local roles = {
-    muted = "Comment @comment LineNr",
+    muted = "Comment @comment LineNr TelescopePromptCounter NoiceFormatLevelDebug NoiceFormatLevelTrace NoiceFormatLevelOff",
     doc_comment = "@comment.documentation @lsp.typemod.comment.documentation",
     docstring = "@string.documentation @lsp.typemod.string.documentation",
     fg = "Normal Identifier @variable",
@@ -57,10 +57,10 @@ local roles = {
     accent = "Constant Macro @constant @constant.macro @function.macro @lsp.type.macro @lsp.type.constant"
         .. " @lsp.type.enumMember BlinkCmpKindConstant BlinkCmpKindEnumMember CmpItemKindConstant"
         .. " CmpItemKindEnumMember DropBarIconKindConstant DropBarIconKindEnumMember NavicIconsConstant NavicIconsEnumMember",
-    type = "Type @type @lsp.type.class",
+    type = "Type @type @lsp.type.class TelescopeResultsStruct",
     string = "String @string",
     special = "Special SpecialChar @string.regexp @string.escape @character.special @string.special @lsp.type.regexp",
-    func = "Function @function.call @lsp.type.method BlinkCmpKindFunction",
+    func = "Function @function.call @lsp.type.method BlinkCmpKindFunction TelescopeResultsMethod",
     keyword = "Keyword @keyword",
     number = "Number Boolean Float @number @number.float @boolean @constant.builtin @lsp.type.number BlinkCmpKindNumber CmpItemKindBoolean",
     cursor_number = "CursorLineNr",
@@ -291,6 +291,18 @@ local function check(key, mode)
         assert(hl("NeoTreeGit" .. name).fg == fg, name)
         local snack = name == "Conflict" and "Unmerged" or name
         assert(hl("SnacksPickerGitStatus" .. snack).fg == fg, snack)
+    end
+    contrast(hl("TelescopePromptCounter").fg, hl("TelescopeNormal").bg, 7, "Telescope counter")
+    contrast(hl("NoiceFormatLevelDebug").fg, hl("NoicePopup").bg, 7, "Noice log level")
+    for suffix, role in pairs({
+        Add = "Added",
+        Change = "Changed",
+        Delete = "Removed",
+        Untracked = "CelourGitUntracked",
+    }) do
+        local sign = hl("TelescopeResultsDiff" .. suffix)
+        assert(sign.fg == hl(role).fg and not sign.bg, suffix)
+        contrast(sign.fg, hl("TelescopeNormal").bg, 4.5, suffix)
     end
     assert(vim.tbl_count(seen_git) == 7 and git.untracked ~= p.fg)
     if key ~= "corona" then
