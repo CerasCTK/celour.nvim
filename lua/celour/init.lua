@@ -49,6 +49,10 @@ function M.palette(opts)
     for _, tone in ipairs({ "todo", "error", "warn", "subtle", "hack", "perf", "test" }) do
         c[tone .. "_bg"] = mix(c.bg, c[tone], 0.12)
     end
+    if vim.fn.has("nvim-0.13") == 1 then
+        c.multi_cursor = mix(c.bg, c.ui_accent, 0.88)
+        c.multi_selection = mix(c.bg, c.ui_accent, mode == "dark" and 0.21 or 0.16)
+    end
     c.stopped = mix(c.bg, c.ui_accent, 0.13)
     c.float = c.bg
     c.rim = mix(c.border, c.ui_accent, 0.36)

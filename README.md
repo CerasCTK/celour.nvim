@@ -105,6 +105,8 @@ Restart Neovim to pick up edits, or use [live reload](#live-reload) while you wo
 | Sơn Trà · Camellia | `camellia` | Raspberry constants, peach functions and soft teal strings. |
 | Bắc Đẩu · Polaris | `polaris` | Silver stars against deep blue at night, clear skies and a peach horizon at dawn. |
 
+On Neovim 0.13, secondary cursors use the palette’s accent and their Visual selections get a softer tint. Try `VjjQ` followed by `viw` on three lines of text. Celour leaves the primary cursor and your mappings alone. Terminals that draw their own secondary cursors may use a different color.
+
 ## Switching themes
 
 Try `:Celour ocean`. If you forget a name, type `:Celour ` and press **Tab**. Type a few letters first to narrow the list. For example, `:Celour c<Tab>` matches `camellia` and `corona`.

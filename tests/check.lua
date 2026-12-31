@@ -438,6 +438,14 @@ local function check(key, mode)
             contrast(spec.fg, spec.bg or normal.bg, 4.5, key .. " " .. mode .. " " .. name)
         end
     end
+    if vim.fn.has("nvim-0.13") == 1 then
+        local cursor, area = hl("MCursor"), hl("MCursorVisual")
+        assert(cursor.bg ~= hl("CurSearch").bg and cursor.bg ~= hl("Cursor").bg)
+        assert(area.bg ~= hl("Visual").bg)
+        contrast(cursor.fg, cursor.bg, 4.5, "MCursor")
+        contrast(area.fg, area.bg, 7, "MCursorVisual")
+        contrast(cursor.bg, area.bg, 4, "MCursor on secondary selection")
+    end
     local lowest = 21
     for role, groups in pairs(roles) do
         for name in groups:gmatch("%S+") do

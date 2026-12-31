@@ -1,4 +1,4 @@
-return function(paint, link)
+return function(paint, link, p)
     paint("Normal", "fg", "bg")
     link("Normal", "NormalNC SignColumn")
     paint("NormalFloat", "fg", "float")
@@ -8,6 +8,10 @@ return function(paint, link)
     paint("Pmenu", "fg", "popup")
     paint("PmenuBorder", "rim", "popup")
     paint("Cursor lCursor TermCursor", "bg", "bright")
+    if p.multi_cursor then
+        paint("MCursor", "bg", "multi_cursor")
+        paint("MCursorVisual", "bright", "multi_selection")
+    end
     paint("CursorLine CursorColumn ColorColumn", nil, "cursor_line")
     paint("LineNr", "muted")
     link("LineNr", "LineNrAbove LineNrBelow")

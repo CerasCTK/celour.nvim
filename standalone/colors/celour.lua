@@ -174,7 +174,7 @@ factories["celour.highlights.diagnostics"] = function()
 end
 
 factories["celour.highlights.editor"] = function()
-    return function(paint, link)
+    return function(paint, link, p)
         paint("Normal", "fg", "bg")
         link("Normal", "NormalNC SignColumn")
         paint("NormalFloat", "fg", "float")
@@ -184,6 +184,10 @@ factories["celour.highlights.editor"] = function()
         paint("Pmenu", "fg", "popup")
         paint("PmenuBorder", "rim", "popup")
         paint("Cursor lCursor TermCursor", "bg", "bright")
+        if p.multi_cursor then
+            paint("MCursor", "bg", "multi_cursor")
+            paint("MCursorVisual", "bright", "multi_selection")
+        end
         paint("CursorLine CursorColumn ColorColumn", nil, "cursor_line")
         paint("LineNr", "muted")
         link("LineNr", "LineNrAbove LineNrBelow")
@@ -410,6 +414,10 @@ factories["celour"] = function()
         end
         for _, tone in ipairs({ "todo", "error", "warn", "subtle", "hack", "perf", "test" }) do
             c[tone .. "_bg"] = mix(c.bg, c[tone], 0.12)
+        end
+        if vim.fn.has("nvim-0.13") == 1 then
+            c.multi_cursor = mix(c.bg, c.ui_accent, 0.88)
+            c.multi_selection = mix(c.bg, c.ui_accent, mode == "dark" and 0.21 or 0.16)
         end
         c.stopped = mix(c.bg, c.ui_accent, 0.13)
         c.float = c.bg
