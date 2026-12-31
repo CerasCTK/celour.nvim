@@ -181,7 +181,8 @@ factories["celour.highlights.editor"] = function()
         paint("FloatBorder", "rim", "float")
         paint("FloatTitle", "ui_accent", "float", "bold")
         paint("FloatFooter", "subtle", "float")
-        paint("Pmenu", "fg", "panel")
+        paint("Pmenu", "fg", "popup")
+        paint("PmenuBorder", "rim", "popup")
         paint("Cursor lCursor TermCursor", "bg", "bright")
         paint("CursorLine CursorColumn ColorColumn", nil, "cursor_line")
         paint("LineNr", "muted")
@@ -227,7 +228,8 @@ factories["celour.highlights.editor"] = function()
         paint("PmenuThumb", nil, "border")
         paint("PmenuMatch", "ui_accent", nil, "bold")
         paint("PmenuMatchSel", "bg", "menu", "bold")
-        link("Pmenu", "PmenuKind PmenuExtra")
+        paint("PmenuKind", "ui_accent", "popup")
+        paint("PmenuExtra", "muted", "popup")
         link("PmenuSel", "PmenuKindSel PmenuExtraSel")
         paint("MatchParen", "bright", "selection", "bold")
         paint("Directory", "folder", nil, "bold")
@@ -402,6 +404,7 @@ factories["celour"] = function()
         c.git_deleted = git.deleted
         c.context_number = mix(c.muted, c.panel, 0.12)
         c.completion = mix(c.panel, c.menu, 0.15)
+        c.popup = mix(c.bg, c.fg, 0.14)
         for role, tone in pairs(palettes.annotation_roles(key)) do
             c[role] = c[tone]
         end
@@ -420,6 +423,14 @@ factories["celour"] = function()
         c.add_word = mix(c.bg, git.added, 0.22)
         c.delete_word = mix(c.bg, git.deleted, 0.22)
         c.change_word = mix(c.bg, git.modified, 0.22)
+
+        -- A hunk already has a tinted background. Standalone word diffs sit on Normal.
+        for kind, color in pairs({ Add = git.added, Change = git.modified, Delete = git.deleted }) do
+            local base = "GitSigns" .. kind
+            c[base .. "Preview"] = mix(c.bg, color, 0.15)
+            c[base .. "Inline"] = mix(c.bg, color, mode == "light" and 0.48 or 0.42)
+            c[base .. "LnInline"] = mix(c.bg, color, mode == "light" and 0.40 or 0.35)
+        end
         return c
     end
 
@@ -715,13 +726,14 @@ factories["celour.integrations.gitsigns"] = function()
             paint(base .. "Ln " .. staged .. "Ln", nil, role[2])
         end
 
-        for kind, tone in pairs({ Add = "add_word", Change = "change_word", Delete = "delete_word" }) do
+        for _, kind in ipairs({ "Add", "Change", "Delete" }) do
             local base = "GitSigns" .. kind
-            link("Diff" .. kind, base .. "Preview")
-            paint(base .. "Inline " .. base .. "LnInline", "bright", tone, "bold")
+            paint(base .. "Preview", nil, base .. "Preview")
+            paint(base .. "Inline", "bright", base .. "Inline", "bold")
+            paint(base .. "LnInline", "bright", base .. "LnInline", "bold")
         end
-        link("DiffDelete", "GitSignsDeleteVirtLn")
-        link("GitSignsDeleteInline", "GitSignsDeleteVirtLnInLine")
+        link("GitSignsDeletePreview", "GitSignsDeleteVirtLn")
+        link("GitSignsDeleteInline", "GitSignsDeleteVirtLnInline")
         link("LineNr", "GitSignsVirtLnum")
         link("Comment", "GitSignsCurrentLineBlame")
     end

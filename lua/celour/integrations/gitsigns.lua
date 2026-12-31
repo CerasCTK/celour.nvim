@@ -23,13 +23,14 @@ return function(paint, link, p)
         paint(base .. "Ln " .. staged .. "Ln", nil, role[2])
     end
 
-    for kind, tone in pairs({ Add = "add_word", Change = "change_word", Delete = "delete_word" }) do
+    for _, kind in ipairs({ "Add", "Change", "Delete" }) do
         local base = "GitSigns" .. kind
-        link("Diff" .. kind, base .. "Preview")
-        paint(base .. "Inline " .. base .. "LnInline", "bright", tone, "bold")
+        paint(base .. "Preview", nil, base .. "Preview")
+        paint(base .. "Inline", "bright", base .. "Inline", "bold")
+        paint(base .. "LnInline", "bright", base .. "LnInline", "bold")
     end
-    link("DiffDelete", "GitSignsDeleteVirtLn")
-    link("GitSignsDeleteInline", "GitSignsDeleteVirtLnInLine")
+    link("GitSignsDeletePreview", "GitSignsDeleteVirtLn")
+    link("GitSignsDeleteInline", "GitSignsDeleteVirtLnInline")
     link("LineNr", "GitSignsVirtLnum")
     link("Comment", "GitSignsCurrentLineBlame")
 end

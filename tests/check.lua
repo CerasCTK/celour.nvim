@@ -262,9 +262,26 @@ local function check_windows()
         end
     end
     for _, kind in ipairs({ "Add", "Change", "Delete" }) do
-        local inline = hl("GitSigns" .. kind .. "Inline")
-        contrast(inline.fg, inline.bg, 4.5, kind .. " inline")
-        assert(inline.bg ~= hl("GitSigns" .. kind .. "Preview").bg)
+        local base = "GitSigns" .. kind
+        local line = hl(base .. "Preview")
+        local inline = hl(base .. "Inline")
+        local word = hl(base .. "LnInline")
+        assert(not line.fg and inline.bold and word.bold)
+        contrast(hl("Comment").fg, line.bg, 4.5, base .. " syntax")
+        contrast(inline.fg, inline.bg, 4.5, base .. " inline")
+        contrast(word.fg, word.bg, 4.5, base .. " word")
+        contrast(word.bg, hl("Normal").bg, 1.65, base .. " on editor")
+        contrast(inline.bg, line.bg, 1.6, base .. " on preview")
+    end
+    contrast(hl("GitSignsChangeInline").bg, hl("GitSignsAddPreview").bg, 1.6, "replacement")
+    assert(hl("GitSignsDeleteVirtLnInline").bg == hl("GitSignsDeleteInline").bg)
+    assert(hl("GitSignsDeleteVirtLn").bg == hl("GitSignsDeletePreview").bg)
+    local popup = hl("Pmenu").bg
+    contrast(popup, hl("Normal").bg, 1.2, "popup on editor")
+    contrast(hl("PmenuSel").bg, popup, 4.5, "popup selection")
+    assert(hl("PmenuBorder").fg == hl("FloatBorder").fg)
+    for _, name in ipairs({ "Pmenu", "PmenuExtra", "PmenuKind", "PmenuMatch" }) do
+        contrast(hl(name).fg, popup, 4.5, name)
     end
     assert(hl("FoldColumn").fg == hl("LineNr").fg)
     assert(hl("CursorLineFold").fg == hl("CursorLineNr").fg)

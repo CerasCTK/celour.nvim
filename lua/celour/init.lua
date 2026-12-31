@@ -42,6 +42,7 @@ function M.palette(opts)
     c.git_deleted = git.deleted
     c.context_number = mix(c.muted, c.panel, 0.12)
     c.completion = mix(c.panel, c.menu, 0.15)
+    c.popup = mix(c.bg, c.fg, 0.14)
     for role, tone in pairs(palettes.annotation_roles(key)) do
         c[role] = c[tone]
     end
@@ -60,6 +61,14 @@ function M.palette(opts)
     c.add_word = mix(c.bg, git.added, 0.22)
     c.delete_word = mix(c.bg, git.deleted, 0.22)
     c.change_word = mix(c.bg, git.modified, 0.22)
+
+    -- A hunk already has a tinted background. Standalone word diffs sit on Normal.
+    for kind, color in pairs({ Add = git.added, Change = git.modified, Delete = git.deleted }) do
+        local base = "GitSigns" .. kind
+        c[base .. "Preview"] = mix(c.bg, color, 0.15)
+        c[base .. "Inline"] = mix(c.bg, color, mode == "light" and 0.48 or 0.42)
+        c[base .. "LnInline"] = mix(c.bg, color, mode == "light" and 0.40 or 0.35)
+    end
     return c
 end
 
