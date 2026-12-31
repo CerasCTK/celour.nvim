@@ -69,7 +69,7 @@ vim.opt.termguicolors = true
 vim.cmd.colorscheme("celour")
 ```
 
-The standalone file includes all six palettes, both backgrounds and the plugin integrations. Replace it to update. The much smaller [colors/celour.lua](colors/celour.lua) at the root of this repo is the loader for a full checkout.
+For custom settings, assign [`vim.g.celour`](#settings) before the colorscheme line. The standalone file includes all six palettes, both backgrounds and the plugin integrations. Replace it to update. The much smaller [colors/celour.lua](colors/celour.lua) at the root of this repo is the loader for a full checkout.
 
 </details>
 
@@ -96,7 +96,7 @@ Restart Neovim to pick up edits, or use [live reload](#live-reload) while you wo
 
 ## Palettes
 
-| Name | `celour_variant` | What to expect |
+| Name | `variant` | What to expect |
 | --- | --- | --- |
 | Nhật Hoa · Corona | `corona` | Near-black, silver and champagne gold. The default. |
 | Hải Mộc · Ocean | `ocean` | Sunlit shallows by day, deep ocean blues with a turquoise glow by night. |
@@ -124,55 +124,111 @@ If you copied the old `nvim_create_user_command("Celour", ...)` example into you
 To keep Ocean light on startup, put these lines where your installation snippet loads Celour. With lazy.nvim, put them inside `config`.
 
 ```lua
-vim.g.celour_variant = "ocean"
+require("celour").setup({ variant = "ocean" })
 vim.opt.background = "light"
 vim.cmd.colorscheme("celour")
 ```
 
-An unset or unknown variant falls back to `corona`. If you manage the background elsewhere, leave out the `vim.opt.background` line.
+For standalone, replace the first line with `vim.g.celour = { variant = "ocean" }`. An unset or unknown variant falls back to `corona`. If you manage the background elsewhere, leave out the `vim.opt.background` line.
 
 ## Settings
 
-Set options **before** loading Celour. If the theme is already active, run `:colorscheme celour` again.
-
-### Interface colors
-
-The dashboard, popup titles, active tab underline and completion matches follow each palette’s UI accent. You can override it in your Neovim config without changing the colors of constants or Git changes.
+The plugin works without `setup()`. If you want to change a few things, call it once after your plugin manager adds Celour to the runtime path and before you load the colorscheme.
 
 ```lua
-vim.g.celour_ui_accent = {
-    ocean = { dark = "#87D7F6", light = "#005980" },
-    camellia = { dark = "#FFADB8" },
-}
+require("celour").setup({
+    variant = "corona",
+    glass = { default = 8, hover = 4 },
+})
+vim.cmd.colorscheme("celour")
 ```
 
-Use a palette key and a six-digit hex color. Leave out a background or palette to keep the default. A single string such as `ocean = "#3988A0"` applies to both backgrounds.
+With the **standalone file**, put the same settings in `vim.g.celour` instead. The single file doesn't install a Lua module.
+
+```lua
+vim.g.celour = {
+    variant = "corona",
+    glass = { default = 8, hover = 4 },
+}
+vim.cmd.colorscheme("celour")
+```
+
+Calling `setup()` replaces your previous setup table. It won't switch themes. If Celour is already active, run `:Celour` to apply the new settings. The examples below show fields you can put in that same table.
 
 ### Floating windows
 
-Glass is on by default. Celour uses the editor background inside floating windows and applies a small amount of blending to Blink, LSP, Telescope, NUI, Noice and other supported popups. Noice keeps its own `winblend` for mini messages and the command line popup. The border shape comes from Neovim or the plugin that opens the window.
+I keep Glass at 8 for most popups. For long documentation, a lower value makes the text behind the window less distracting.
 
 ```lua
-vim.g.celour_glass = 8
-vim.g.celour_transparent = false
+glass = {
+    default = 8,
+    hover = 4,
+    documentation = 4,
+    telescope = false,
+},
 ```
 
-- Set `vim.g.celour_hover_glass = 12` for slightly more transparent LSP and nvim-dap hovers. They follow the global Glass level by default. This setting only applies while Glass is enabled.
-- Set `celour_glass` to `0` to leave each window’s `winblend` alone. Values from `1` to `100` let progressively more of the text underneath show through. Try `12` for a slightly stronger effect.
-- Set `celour_transparent` to `true` to leave the editor and standard float backgrounds unset. This lets your terminal background show through. Selections, menus with a selected row and other highlighted areas keep their own colors.
-- For a soft blur behind the terminal, enable it in your terminal or compositor. Neovim blends cells and cannot blur the text behind an individual popup.
+- Omit a field or set it to `true` to use the default. A number from `0` to `100` sets Neovim's `winblend`. Zero means opaque.
+- Use `false` to leave a plugin's own setting alone. Use `glass = false` to turn off all Glass adjustments.
+- Set `transparent = true` at the top level to let the terminal background show through the editor and standard floats. This is independent of Glass. For blur behind the terminal, use your terminal or compositor.
 
-Run `:Celour` to apply a change. Switching away restores the window options Celour changed. Animated notifications keep their own fade behavior.
+| Glass field | Windows |
+| --- | --- |
+| `default` | Other supported popups. Defaults to 8. |
+| `hover` | LSP and nvim-dap hovers |
+| `completion` | Blink completion menu |
+| `documentation` | Blink documentation and signature help |
+| `telescope` | Telescope prompts, results and previews |
+| `dropbar` | Dropbar menus |
+| `dap` | Other nvim-dap and DAP UI floats |
+| `noice` | Noice popups except the command line and mini messages |
+| `noice_mini` | Mini messages. Noice controls these unless you set this field explicitly. |
+
+### Interface colors
+
+The dashboard, popup titles, active tab underline and completion matches follow each palette’s UI accent. You can change it without changing constants or Git colors.
+
+```lua
+ui_accent = {
+    ocean = { dark = "#87D7F6", light = "#005980" },
+    camellia = "#A85970",
+},
+```
+
+A single hex color applies to both backgrounds. Leave out a palette or background to keep its original color.
+
+For individual highlights, the plugin also accepts a Lua callback in `setup()`. It receives an empty table for your overrides and the current palette each time Celour loads.
+
+```lua
+on_highlights = function(hl, colors)
+    hl.Comment = { fg = colors.muted, italic = false }
+end,
+```
+
+### Existing configurations
+
+You can keep your current settings. Celour reads `setup()` first, then `vim.g.celour`, then the older globals for any missing fields. The standalone file starts with `vim.g.celour`.
+
+| Older setting | New field |
+| --- | --- |
+| `vim.g.celour_variant` | `variant` |
+| `vim.g.celour_transparent` | `transparent` |
+| `vim.g.celour_glass` or `vim.g.celour_integrations.glass` | `glass.default` |
+| `vim.g.celour_hover_glass` | `glass.hover` |
+| `vim.g.celour_ui_accent` | `ui_accent` |
+| `vim.g.celour_integrations` | `integrations` |
+
+The old `vim.g.celour_glass = 0` still disables Glass. When migrating, use `glass = false` for the same behavior.
 
 ### Optional behavior
 
 I like a thin cursor in Dropbar menus and a bold subject line when writing a commit. If you prefer to manage either yourself, turn off just that part.
 
 ```lua
-vim.g.celour_integrations = {
+integrations = {
     dropbar_cursor = false,
     gitcommit = false,
-}
+},
 ```
 
 All switches below default to `true`. They control behavior independently of the highlight groups.
@@ -237,7 +293,7 @@ A `readonly` modifier alone won’t change the color of a local variable. A name
 
 An empty list means Celour is missing from your runtime path. If you see both a standalone copy and a plugin checkout, keep one installation. An old standalone file can hide a newer plugin version.
 
-**The wrong palette loads.** Check `:echo g:colors_name`, `:echo get(g:, 'celour_variant', 'corona')` and `:verbose set background?`. Use the lowercase key from the table above. A later colorscheme command can override your choice.
+**The wrong palette loads.** Check `:echo g:colors_name` and `:verbose set background?`. Review the `variant` field in your setup table or `vim.g.celour`. Use the lowercase key from the table above. A later colorscheme command can override your choice.
 
 **One highlight looks wrong.** Start with `:Inspect` on the text, then check the group with a command such as `:verbose highlight WinBar`. For terminal colors, check `:set termguicolors?` and make sure your terminal supports true color.
 

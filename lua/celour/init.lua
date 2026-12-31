@@ -1,6 +1,5 @@
-local palettes = require("celour.palettes")
-local runtime = require("celour.runtime")
-local M = {}
+local config = require("celour.config")
+local M = { setup = config.setup }
 
 local function mix(bg, fg, weight)
     local function channel(i)
@@ -15,14 +14,16 @@ function M.gutter(c, git)
     return require("celour.palettes.gutter")(c, git, mix)
 end
 
-function M.palette()
-    local key = vim.g.celour_variant
+function M.palette(opts)
+    local palettes = require("celour.palettes")
+    opts = opts or config.get()
+    local key = opts.variant
     if not palettes.profiles[key] then
         key = "corona"
     end
     local mode = vim.o.background
     local c = vim.tbl_extend("force", {}, palettes.get(mode, key))
-    local accents = vim.g.celour_ui_accent
+    local accents = opts.ui_accent
     local choice = type(accents) == "table" and accents[key]
     local color = type(choice) == "table" and choice[mode] or choice
     if type(color) == "string" and color:match("^#%x%x%x%x%x%x$") then
@@ -65,11 +66,13 @@ end
 function M.load(lualine_loader)
     -- Standalone installs and early startup can skip plugin/celour.lua.
     require("celour.command")()
-    local p = M.palette()
+    local opts = config.get()
+    local p = M.palette(opts)
+    local runtime = require("celour.runtime")
     local state = runtime.start(lualine_loader)
     vim.cmd("highlight clear")
     vim.g.colors_name = "celour"
-    local transparent = vim.g.celour_transparent == true
+    local transparent = opts.transparent
     local set_hl = vim.api.nvim_set_hl
     local function paint(names, fg, bg, style, special)
         if transparent and (bg == "bg" or bg == "float") then
@@ -94,7 +97,14 @@ function M.load(lualine_loader)
         require("celour.highlights." .. name)(paint, link, p)
     end
     require("celour.integrations")(paint, link, p)
-    runtime.attach(state, p)
+    if opts.on_highlights then
+        local overrides = {}
+        opts.on_highlights(overrides, p)
+        for group, spec in pairs(overrides) do
+            set_hl(0, group, spec)
+        end
+    end
+    runtime.attach(state, p, opts)
 end
 
 return M

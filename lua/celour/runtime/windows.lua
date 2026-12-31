@@ -1,17 +1,10 @@
--- Window-local translucency. Plugins finish configuring windows after WinNew.
-return function(state, opts)
-    local value = opts.glass
-    if value == nil then
-        value = vim.g.celour_glass
-    end
-    local amount = (value == nil or value == true) and 8 or tonumber(value)
-    amount = math.max(0, math.min(100, math.floor(amount or 0)))
-    local hover = tonumber(vim.g.celour_hover_glass)
-    hover = hover and math.max(0, math.min(100, math.floor(hover))) or amount
+-- Plugins finish configuring windows after WinNew.
+return function(state, settings)
+    local opts, glass = settings.integrations, settings.glass
     if opts.numb ~= false then
-        require("celour.runtime.numb")(state, amount)
+        require("celour.runtime.numb")(state, glass and glass.default or 0)
     end
-    if amount == 0 and opts.window_picker == false then
+    if not glass and opts.window_picker == false then
         return
     end
     local api = vim.api
@@ -29,21 +22,15 @@ return function(state, opts)
         previous[win] = { key = key, original = current, applied = value }
         api.nvim_set_option_value(key, value, scope)
     end
-    local function apply(win)
-        local config = api.nvim_win_get_config(win)
-        if config.relative == "" or previous[win] then
-            return
-        end
+    local function blend(win, config)
         local buf = api.nvim_win_get_buf(win)
         local ft = vim.bo[buf].filetype
         local hl = vim.wo[win].winhighlight
-        -- Numb manages its own lifetime. Leave overlays and animated notifications alone.
         if
             hl:find("TreesitterContext")
             or hl:find("CelourPicker")
             or hl:find("CelourNumb")
             or hl:find("NoiceCmdlinePopup")
-            or hl:find("NoiceMini")
             or hl:find("Backdrop")
             or ft == "notify"
         then
@@ -53,20 +40,40 @@ return function(state, opts)
             vim.w[win]["textDocument/hover"]
             or (ft == "dap-float" and api.nvim_buf_get_name(buf):find("dap%-hover%-%d+:"))
         then
-            override(win, "winblend", hover)
+            return glass.hover
+        elseif ft == "dap-float" or hl:find("DapUI") then
+            return glass.dap
+        elseif hl:find("BlinkCmpDoc") or hl:find("BlinkCmpSignature") then
+            return glass.documentation
+        elseif hl:find("BlinkCmp") or hl:find("CmpPmenu") then
+            return glass.completion
+        elseif hl:find("Telescope") then
+            return glass.telescope
+        elseif hl:find("DropBar") then
+            return glass.dropbar
+        elseif hl:find("NoiceMini") then
+            return glass.noice_mini
+        elseif hl:find("Noice") then
+            return glass.noice
         elseif
             config.border
             or vim.w[win].lsp_floating_bufnr
             or hl:find("NormalFloat")
-            or hl:find("BlinkCmp")
             or hl:find("SnacksPicker")
             or hl:find("SnacksNormal")
-            or hl:find("Noice")
-            or hl:find("Telescope")
-            or hl:find("DropBarMenu")
             or hl:find("NeoTreeFloat")
         then
-            override(win, "winblend", amount)
+            return glass.default
+        end
+    end
+
+    local function apply(win)
+        local config = api.nvim_win_get_config(win)
+        if config.relative ~= "" and not previous[win] then
+            local amount = blend(win, config)
+            if amount then
+                override(win, "winblend", amount)
+            end
         end
     end
 
@@ -88,7 +95,7 @@ return function(state, opts)
         end)
     end
 
-    if amount > 0 then
+    if glass then
         api.nvim_create_autocmd("BufWinEnter", {
             group = group,
             callback = function()
@@ -104,8 +111,8 @@ return function(state, opts)
             pattern = "TelescopePreviewerLoaded",
             callback = function()
                 local win = api.nvim_get_current_win()
-                if vim.wo[win].winhighlight:find("TelescopePreviewNormal") then
-                    override(win, "winblend", amount)
+                if glass.telescope and vim.wo[win].winhighlight:find("TelescopePreviewNormal") then
+                    override(win, "winblend", glass.telescope)
                 end
             end,
         })
@@ -128,7 +135,7 @@ return function(state, opts)
                     return
                 end
             end
-            if amount > 0 and api.nvim_win_get_config(0).relative ~= "" then
+            if glass and api.nvim_win_get_config(0).relative ~= "" then
                 queue()
             end
         end,
@@ -159,7 +166,7 @@ return function(state, opts)
         end
     end)
     -- Only scan existing windows on a reload or late activation.
-    if amount > 0 and (vim.v.vim_did_enter == 1 or #api.nvim_list_wins() > 1) then
+    if glass and (vim.v.vim_did_enter == 1 or #api.nvim_list_wins() > 1) then
         for _, win in ipairs(api.nvim_list_wins()) do
             apply(win)
         end

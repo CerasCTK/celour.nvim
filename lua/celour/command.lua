@@ -13,7 +13,7 @@ return function()
             if not profiles()[name] then
                 error("Unknown Celour palette: " .. name, 0)
             end
-            vim.g.celour_variant = name
+            require("celour.config").select(name)
         end
         vim.cmd.colorscheme("celour")
     end, {

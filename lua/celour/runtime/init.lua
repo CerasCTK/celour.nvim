@@ -54,8 +54,8 @@ function M.start(loader)
     return state
 end
 
-function M.attach(state, p)
-    local opts = vim.g.celour_integrations or {}
+function M.attach(state, p, config)
+    local opts = config.integrations
     local saved = {}
     for i, color in ipairs(p.terminal) do
         local key = "terminal_color_" .. (i - 1)
@@ -72,7 +72,7 @@ function M.attach(state, p)
     end)
     for _, name in ipairs({ "dap", "gitcommit", "windows", "dropbar_cursor", "bufferline", "null_macro" }) do
         if opts[name] ~= false then
-            require("celour.runtime." .. name)(state, opts, p)
+            require("celour.runtime." .. name)(state, config, p)
         end
     end
 end

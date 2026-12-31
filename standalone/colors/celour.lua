@@ -23,7 +23,7 @@ factories["celour.command"] = function()
                 if not profiles()[name] then
                     error("Unknown Celour palette: " .. name, 0)
                 end
-                vim.g.celour_variant = name
+                require("celour.config").select(name)
             end
             vim.cmd.colorscheme("celour")
         end, {
@@ -41,6 +41,115 @@ factories["celour.command"] = function()
             end,
         })
     end
+end
+
+factories["celour.config"] = function()
+    ---@alias CelourVariant "corona"|"ocean"|"iris"|"moss"|"camellia"|"polaris"
+
+    ---@class CelourGlass
+    ---@field default? number|boolean
+    ---@field hover? number|boolean
+    ---@field completion? number|boolean
+    ---@field documentation? number|boolean
+    ---@field telescope? number|boolean
+    ---@field dropbar? number|boolean
+    ---@field noice? number|boolean
+    ---@field noice_mini? number|boolean
+    ---@field dap? number|boolean
+
+    ---@class CelourIntegrations
+    ---@field windows? boolean
+    ---@field window_picker? boolean
+    ---@field numb? boolean
+    ---@field bufferline? boolean
+    ---@field dap? boolean
+    ---@field gitcommit? boolean
+    ---@field dropbar_cursor? boolean
+    ---@field null_macro? boolean
+
+    ---@class CelourOptions
+    ---@field variant? CelourVariant
+    ---@field transparent? boolean
+    ---@field glass? boolean|number|CelourGlass
+    ---@field integrations? CelourIntegrations
+    ---@field ui_accent? table<string, string|table<string, string>>
+    ---@field on_highlights? fun(overrides: table<string, vim.api.keyset.highlight>, colors: table)
+
+    local M = { options = {} }
+
+    ---@param opts? CelourOptions
+    function M.setup(opts)
+        assert(opts == nil or type(opts) == "table", "Celour setup expects a table")
+        M.options = vim.deepcopy(opts or {})
+    end
+
+    -- Change the option that owns the palette, including in a standalone reload.
+    function M.select(name)
+        local global = vim.g.celour
+        if M.options.variant then
+            M.options.variant = name
+        elseif type(global) == "table" and global.variant then
+            global.variant = name
+            vim.g.celour = global
+        else
+            vim.g.celour_variant = name
+        end
+    end
+
+    local function level(value, fallback)
+        if value == nil or value == true then
+            return fallback
+        end
+        if value == false then
+            return false
+        end
+        assert(type(value) == "number", "Celour glass levels must be numbers or booleans")
+        return math.max(0, math.min(100, math.floor(value)))
+    end
+
+    local function glass(value)
+        if value == false then
+            return false
+        end
+        local settings = type(value) == "table" and value or { default = value }
+        local default = level(settings.default, 8)
+        local result = { default = default }
+        for _, name in ipairs({ "hover", "completion", "documentation", "telescope", "dropbar", "noice", "dap" }) do
+            result[name] = level(settings[name], default)
+        end
+        result.noice_mini = settings.noice_mini ~= nil and level(settings.noice_mini, default)
+        return result
+    end
+
+    function M.get()
+        local integrations = vim.g.celour_integrations or {}
+        local old = integrations.glass
+        if old == nil then
+            old = vim.g.celour_glass
+        end
+        -- Zero used to disable Glass. In the new API zero requests an opaque window.
+        local legacy = {
+            variant = vim.g.celour_variant or "corona",
+            transparent = vim.g.celour_transparent == true,
+            ui_accent = vim.g.celour_ui_accent or {},
+            integrations = integrations,
+            glass = { default = tonumber(old), hover = tonumber(vim.g.celour_hover_glass) },
+        }
+        if old == false or (tonumber(old) or 8) < 1 then
+            legacy.glass = false
+        end
+        local opts = vim.tbl_deep_extend("force", legacy, vim.g.celour or {}, M.options)
+        assert(type(opts.integrations) == "table", "Celour integrations must be a table")
+        assert(type(opts.transparent) == "boolean", "Celour transparent must be a boolean")
+        assert(
+            opts.on_highlights == nil or type(opts.on_highlights) == "function",
+            "Celour on_highlights must be a function"
+        )
+        opts.glass = glass(opts.glass)
+        return opts
+    end
+
+    return M
 end
 
 factories["celour.highlights.diagnostics"] = function()
@@ -249,9 +358,8 @@ factories["celour.highlights.syntax"] = function()
 end
 
 factories["celour"] = function()
-    local palettes = require("celour.palettes")
-    local runtime = require("celour.runtime")
-    local M = {}
+    local config = require("celour.config")
+    local M = { setup = config.setup }
 
     local function mix(bg, fg, weight)
         local function channel(i)
@@ -266,14 +374,16 @@ factories["celour"] = function()
         return require("celour.palettes.gutter")(c, git, mix)
     end
 
-    function M.palette()
-        local key = vim.g.celour_variant
+    function M.palette(opts)
+        local palettes = require("celour.palettes")
+        opts = opts or config.get()
+        local key = opts.variant
         if not palettes.profiles[key] then
             key = "corona"
         end
         local mode = vim.o.background
         local c = vim.tbl_extend("force", {}, palettes.get(mode, key))
-        local accents = vim.g.celour_ui_accent
+        local accents = opts.ui_accent
         local choice = type(accents) == "table" and accents[key]
         local color = type(choice) == "table" and choice[mode] or choice
         if type(color) == "string" and color:match("^#%x%x%x%x%x%x$") then
@@ -316,11 +426,13 @@ factories["celour"] = function()
     function M.load(lualine_loader)
         -- Standalone installs and early startup can skip plugin/celour.lua.
         require("celour.command")()
-        local p = M.palette()
+        local opts = config.get()
+        local p = M.palette(opts)
+        local runtime = require("celour.runtime")
         local state = runtime.start(lualine_loader)
         vim.cmd("highlight clear")
         vim.g.colors_name = "celour"
-        local transparent = vim.g.celour_transparent == true
+        local transparent = opts.transparent
         local set_hl = vim.api.nvim_set_hl
         local function paint(names, fg, bg, style, special)
             if transparent and (bg == "bg" or bg == "float") then
@@ -345,7 +457,14 @@ factories["celour"] = function()
             require("celour.highlights." .. name)(paint, link, p)
         end
         require("celour.integrations")(paint, link, p)
-        runtime.attach(state, p)
+        if opts.on_highlights then
+            local overrides = {}
+            opts.on_highlights(overrides, p)
+            for group, spec in pairs(overrides) do
+                set_hl(0, group, spec)
+            end
+        end
+        runtime.attach(state, p, opts)
     end
 
     return M
@@ -2115,8 +2234,8 @@ factories["celour.runtime"] = function()
         return state
     end
 
-    function M.attach(state, p)
-        local opts = vim.g.celour_integrations or {}
+    function M.attach(state, p, config)
+        local opts = config.integrations
         local saved = {}
         for i, color in ipairs(p.terminal) do
             local key = "terminal_color_" .. (i - 1)
@@ -2133,7 +2252,7 @@ factories["celour.runtime"] = function()
         end)
         for _, name in ipairs({ "dap", "gitcommit", "windows", "dropbar_cursor", "bufferline", "null_macro" }) do
             if opts[name] ~= false then
-                require("celour.runtime." .. name)(state, opts, p)
+                require("celour.runtime." .. name)(state, config, p)
             end
         end
     end
@@ -2244,20 +2363,13 @@ factories["celour.runtime.numb"] = function()
 end
 
 factories["celour.runtime.windows"] = function()
-    -- Window-local translucency. Plugins finish configuring windows after WinNew.
-    return function(state, opts)
-        local value = opts.glass
-        if value == nil then
-            value = vim.g.celour_glass
-        end
-        local amount = (value == nil or value == true) and 8 or tonumber(value)
-        amount = math.max(0, math.min(100, math.floor(amount or 0)))
-        local hover = tonumber(vim.g.celour_hover_glass)
-        hover = hover and math.max(0, math.min(100, math.floor(hover))) or amount
+    -- Plugins finish configuring windows after WinNew.
+    return function(state, settings)
+        local opts, glass = settings.integrations, settings.glass
         if opts.numb ~= false then
-            require("celour.runtime.numb")(state, amount)
+            require("celour.runtime.numb")(state, glass and glass.default or 0)
         end
-        if amount == 0 and opts.window_picker == false then
+        if not glass and opts.window_picker == false then
             return
         end
         local api = vim.api
@@ -2275,21 +2387,15 @@ factories["celour.runtime.windows"] = function()
             previous[win] = { key = key, original = current, applied = value }
             api.nvim_set_option_value(key, value, scope)
         end
-        local function apply(win)
-            local config = api.nvim_win_get_config(win)
-            if config.relative == "" or previous[win] then
-                return
-            end
+        local function blend(win, config)
             local buf = api.nvim_win_get_buf(win)
             local ft = vim.bo[buf].filetype
             local hl = vim.wo[win].winhighlight
-            -- Numb manages its own lifetime. Leave overlays and animated notifications alone.
             if
                 hl:find("TreesitterContext")
                 or hl:find("CelourPicker")
                 or hl:find("CelourNumb")
                 or hl:find("NoiceCmdlinePopup")
-                or hl:find("NoiceMini")
                 or hl:find("Backdrop")
                 or ft == "notify"
             then
@@ -2299,20 +2405,40 @@ factories["celour.runtime.windows"] = function()
                 vim.w[win]["textDocument/hover"]
                 or (ft == "dap-float" and api.nvim_buf_get_name(buf):find("dap%-hover%-%d+:"))
             then
-                override(win, "winblend", hover)
+                return glass.hover
+            elseif ft == "dap-float" or hl:find("DapUI") then
+                return glass.dap
+            elseif hl:find("BlinkCmpDoc") or hl:find("BlinkCmpSignature") then
+                return glass.documentation
+            elseif hl:find("BlinkCmp") or hl:find("CmpPmenu") then
+                return glass.completion
+            elseif hl:find("Telescope") then
+                return glass.telescope
+            elseif hl:find("DropBar") then
+                return glass.dropbar
+            elseif hl:find("NoiceMini") then
+                return glass.noice_mini
+            elseif hl:find("Noice") then
+                return glass.noice
             elseif
                 config.border
                 or vim.w[win].lsp_floating_bufnr
                 or hl:find("NormalFloat")
-                or hl:find("BlinkCmp")
                 or hl:find("SnacksPicker")
                 or hl:find("SnacksNormal")
-                or hl:find("Noice")
-                or hl:find("Telescope")
-                or hl:find("DropBarMenu")
                 or hl:find("NeoTreeFloat")
             then
-                override(win, "winblend", amount)
+                return glass.default
+            end
+        end
+
+        local function apply(win)
+            local config = api.nvim_win_get_config(win)
+            if config.relative ~= "" and not previous[win] then
+                local amount = blend(win, config)
+                if amount then
+                    override(win, "winblend", amount)
+                end
             end
         end
 
@@ -2334,7 +2460,7 @@ factories["celour.runtime.windows"] = function()
             end)
         end
 
-        if amount > 0 then
+        if glass then
             api.nvim_create_autocmd("BufWinEnter", {
                 group = group,
                 callback = function()
@@ -2350,8 +2476,8 @@ factories["celour.runtime.windows"] = function()
                 pattern = "TelescopePreviewerLoaded",
                 callback = function()
                     local win = api.nvim_get_current_win()
-                    if vim.wo[win].winhighlight:find("TelescopePreviewNormal") then
-                        override(win, "winblend", amount)
+                    if glass.telescope and vim.wo[win].winhighlight:find("TelescopePreviewNormal") then
+                        override(win, "winblend", glass.telescope)
                     end
                 end,
             })
@@ -2374,7 +2500,7 @@ factories["celour.runtime.windows"] = function()
                         return
                     end
                 end
-                if amount > 0 and api.nvim_win_get_config(0).relative ~= "" then
+                if glass and api.nvim_win_get_config(0).relative ~= "" then
                     queue()
                 end
             end,
@@ -2405,7 +2531,7 @@ factories["celour.runtime.windows"] = function()
             end
         end)
         -- Only scan existing windows on a reload or late activation.
-        if amount > 0 and (vim.v.vim_did_enter == 1 or #api.nvim_list_wins() > 1) then
+        if glass and (vim.v.vim_did_enter == 1 or #api.nvim_list_wins() > 1) then
             for _, win in ipairs(api.nvim_list_wins()) do
                 apply(win)
             end

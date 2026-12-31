@@ -12,8 +12,12 @@ local function reload()
         local name = rel:sub(5, -5):gsub("/", "."):gsub("%.init$", "")
         modules[name] = true
     end
+    local config = package.loaded["celour.config"]
     for name in pairs(modules) do
         package.loaded[name] = nil
+    end
+    if config then
+        require("celour.config").setup(config.options)
     end
     if vim.g.colors_name == "celour" then
         vim.cmd.colorscheme("celour")
