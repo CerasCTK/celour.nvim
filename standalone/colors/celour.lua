@@ -2252,6 +2252,8 @@ factories["celour.runtime.windows"] = function()
         end
         local amount = (value == nil or value == true) and 8 or tonumber(value)
         amount = math.max(0, math.min(100, math.floor(amount or 0)))
+        local hover = tonumber(vim.g.celour_hover_glass)
+        hover = hover and math.max(0, math.min(100, math.floor(hover))) or amount
         if opts.numb ~= false then
             require("celour.runtime.numb")(state, amount)
         end
@@ -2278,6 +2280,8 @@ factories["celour.runtime.windows"] = function()
             if config.relative == "" or previous[win] then
                 return
             end
+            local buf = api.nvim_win_get_buf(win)
+            local ft = vim.bo[buf].filetype
             local hl = vim.wo[win].winhighlight
             -- Numb manages its own lifetime. Leave overlays and animated notifications alone.
             if
@@ -2287,11 +2291,16 @@ factories["celour.runtime.windows"] = function()
                 or hl:find("NoiceCmdlinePopup")
                 or hl:find("NoiceMini")
                 or hl:find("Backdrop")
-                or vim.bo[api.nvim_win_get_buf(win)].filetype == "notify"
+                or ft == "notify"
             then
                 return
             end
             if
+                vim.w[win]["textDocument/hover"]
+                or (ft == "dap-float" and api.nvim_buf_get_name(buf):find("dap%-hover%-%d+:"))
+            then
+                override(win, "winblend", hover)
+            elseif
                 config.border
                 or vim.w[win].lsp_floating_bufnr
                 or hl:find("NormalFloat")

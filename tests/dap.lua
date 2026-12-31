@@ -46,6 +46,17 @@ for _, key in ipairs({ "corona", "ocean", "iris", "moss", "camellia", "polaris" 
     end
 end
 
+vim.g.celour_hover_glass = 12
+vim.cmd.colorscheme("celour")
+vim.api.nvim_set_current_line("count")
+local view = require("dap.ui.widgets").hover()
+assert(
+    vim.wait(300, function()
+        return vim.wo[view.win].winblend == 12
+    end),
+    "DAP hover"
+)
+view.close()
 vim.fn.sign_define("DapStopped", { texthl = "Special" })
 vim.cmd.colorscheme("default")
 assert(sign("DapStopped").texthl == "Special")

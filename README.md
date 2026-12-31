@@ -157,6 +157,7 @@ vim.g.celour_glass = 8
 vim.g.celour_transparent = false
 ```
 
+- Set `vim.g.celour_hover_glass = 12` for slightly more transparent LSP and nvim-dap hovers. They follow the global Glass level by default. This setting only applies while Glass is enabled.
 - Set `celour_glass` to `0` to leave each window’s `winblend` alone. Values from `1` to `100` let progressively more of the text underneath show through. Try `12` for a slightly stronger effect.
 - Set `celour_transparent` to `true` to leave the editor and standard float backgrounds unset. This lets your terminal background show through. Selections, menus with a selected row and other highlighted areas keep their own colors.
 - For a soft blur behind the terminal, enable it in your terminal or compositor. Neovim blends cells and cannot blur the text behind an individual popup.

@@ -95,6 +95,16 @@ end
 local _, hover = vim.lsp.util.open_floating_preview({ "Documentation" }, "markdown", { border = "rounded" })
 check(hover, 8, "LSP")
 api.nvim_win_close(hover, true)
+vim.g.celour_hover_glass = 12
+vim.cmd("Celour")
+local _, doc = vim.lsp.util.open_floating_preview({ "Hover" }, "markdown", { focus_id = "textDocument/hover" })
+check(doc, 12, "LSP hover")
+api.nvim_win_close(doc, true)
+local other = popup("NormalFloat")
+check(other, 8, "non-hover popup")
+api.nvim_win_close(other, true)
+vim.g.celour_hover_glass = nil
+vim.cmd("Celour")
 if pack then
     vim.opt.rtp:append(pack .. "/blink.cmp")
     vim.opt.rtp:append(pack .. "/nui.nvim")
