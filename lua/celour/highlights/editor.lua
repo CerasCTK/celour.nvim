@@ -1,4 +1,4 @@
-return function(paint, link, p)
+return function(paint, link)
     paint("Normal", "fg", "bg")
     link("Normal", "NormalNC SignColumn")
     paint("NormalFloat", "fg", "float")
@@ -8,9 +8,12 @@ return function(paint, link, p)
     paint("Pmenu", "fg", "popup")
     paint("PmenuBorder", "rim", "popup")
     paint("Cursor lCursor TermCursor", "bg", "bright")
-    if p.multi_cursor then
+    if vim.fn.has("nvim-0.13") == 1 then
         paint("MCursor", "bg", "multi_cursor")
         paint("MCursorVisual", "bright", "multi_selection")
+        paint("StatusLineRemote", "ui_accent", "statusline", "bold")
+        paint("Dimmed", "muted")
+        link("Special", "Regexp")
     end
     paint("CursorLine CursorColumn ColorColumn", nil, "cursor_line")
     paint("LineNr", "muted")

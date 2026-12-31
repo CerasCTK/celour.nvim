@@ -439,6 +439,13 @@ local function check(key, mode)
         end
     end
     if vim.fn.has("nvim-0.13") == 1 then
+        local remote = hl("StatusLineRemote")
+        assert(remote.bold and remote.fg == hl("AlphaHeader").fg and remote.bg == hl("StatusLine").bg)
+        contrast(remote.fg, remote.bg, 4.5, "StatusLineRemote")
+        local dimmed = hl("Dimmed")
+        assert(dimmed.fg == hl("Comment").fg and not dimmed.italic)
+        assert(hl("Regexp").fg == hl("@string.regexp").fg and hl("Regexp").fg == hl("@lsp.type.regexp").fg)
+
         local cursor, area = hl("MCursor"), hl("MCursorVisual")
         assert(cursor.bg ~= hl("CurSearch").bg and cursor.bg ~= hl("Cursor").bg)
         assert(area.bg ~= hl("Visual").bg)
