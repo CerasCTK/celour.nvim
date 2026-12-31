@@ -70,7 +70,7 @@ function M.attach(state, p)
             end
         end
     end)
-    for _, name in ipairs({ "gitcommit", "windows", "dropbar_cursor", "bufferline", "null_macro" }) do
+    for _, name in ipairs({ "dap", "gitcommit", "windows", "dropbar_cursor", "bufferline", "null_macro" }) do
         if opts[name] ~= false then
             require("celour.runtime." .. name)(state, opts, p)
         end

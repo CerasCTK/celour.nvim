@@ -2,6 +2,7 @@ local plugins = {
     "blink",
     "bookmarks",
     "bufferline",
+    "dap",
     "dropbar",
     "gitsigns",
     "grug_far",

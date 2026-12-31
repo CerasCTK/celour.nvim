@@ -416,6 +416,11 @@ local function check(key, mode)
         assert(hl("Number").fg ~= hl("Constant").fg)
     end
     assert(hl("CurSearch").bg == tonumber(p.ui_accent:sub(2), 16))
+    for name, spec in pairs(vim.api.nvim_get_hl(0, { link = false })) do
+        if spec.fg and (name:match("^Dap") or name:match("^NvimDapVirtualText")) and name ~= "DapUIEndofBuffer" then
+            contrast(spec.fg, spec.bg or normal.bg, 4.5, key .. " " .. mode .. " " .. name)
+        end
+    end
     local lowest = 21
     for role, groups in pairs(roles) do
         for name in groups:gmatch("%S+") do
@@ -429,6 +434,7 @@ local function check(key, mode)
                 "DiffDelete",
                 "DiffAdd",
                 "LspReferenceRead",
+                "DapStoppedLine",
                 "BookMarksAddLn",
                 "BookMarksAnnLn",
             }) do

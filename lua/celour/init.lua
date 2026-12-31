@@ -47,6 +47,7 @@ function M.palette()
     for _, tone in ipairs({ "todo", "error", "warn", "subtle", "hack", "perf", "test" }) do
         c[tone .. "_bg"] = mix(c.bg, c[tone], 0.12)
     end
+    c.stopped = mix(c.bg, c.ui_accent, 0.13)
     c.float = c.bg
     c.rim = mix(c.border, c.ui_accent, 0.36)
     c.focus = mix(c.panel, c.menu, 0.12)

@@ -298,6 +298,7 @@ factories["celour"] = function()
         for _, tone in ipairs({ "todo", "error", "warn", "subtle", "hack", "perf", "test" }) do
             c[tone .. "_bg"] = mix(c.bg, c[tone], 0.12)
         end
+        c.stopped = mix(c.bg, c.ui_accent, 0.13)
         c.float = c.bg
         c.rim = mix(c.border, c.ui_accent, 0.36)
         c.focus = mix(c.panel, c.menu, 0.12)
@@ -403,6 +404,52 @@ factories["celour.integrations.bufferline"] = function()
     end
 end
 
+factories["celour.integrations.dap"] = function()
+    return function(paint, link)
+        paint("DapBreakpoint", "error", nil, "bold")
+        paint("DapBreakpointCondition", "warn", nil, "bold")
+        paint("DapBreakpointRejected", "muted", nil, "strikethrough")
+        paint("DapLogPoint", "info")
+        paint("DapStopped", "ui_accent", nil, "bold")
+        paint("DapStoppedLine", nil, "stopped")
+        link("DapStoppedLine", "debugPC")
+        link("DapBreakpoint", "debugBreakpoint")
+
+        link("Normal", "DapUINormal")
+        link("NormalFloat", "DapUIFloatNormal")
+        link("FloatBorder", "DapUIFloatBorder")
+        link("EndOfBuffer", "DapUIEndofBuffer")
+        link("CurSearch", "DapUIWinSelect")
+        link("Type", "DapUIType")
+        link("Function", "DapUIFunction")
+        paint("DapUIVariable DapUIThread DapUIFrameName", "fg")
+        paint("DapUIValue DapUIWatchesValue", "special")
+        paint("DapUIScope DapUIStoppedThread DapUICurrentFrameName DapUIBreakpointsCurrentLine", "ui_accent", nil, "bold")
+        paint("DapUIDecoration DapUISource DapUIBreakpointsPath", "subtle")
+        paint("DapUILineNumber DapUIBreakpointsLine DapUIWatchesEmpty DapUIBreakpointsDisabledLine", "muted")
+        paint("DapUIBreakpointsInfo", "info")
+        link("DiagnosticError", "DapUIWatchesError")
+
+        -- Controls sit on the winbar, including in inactive splits.
+        link("WinBarNC", "DapUINormalNC")
+        for _, suffix in ipairs({ "", "NC" }) do
+            local bg = suffix == "" and "raised" or "cursor_line"
+            paint("DapUIPlayPause" .. suffix, "ui_accent", bg, "bold")
+            paint("DapUIRestart" .. suffix, "func", bg)
+            paint("DapUIStop" .. suffix, "error", bg)
+            paint("DapUIUnavailable" .. suffix, "muted", bg)
+            for _, step in ipairs({ "Over", "Into", "Back", "Out" }) do
+                paint("DapUIStep" .. step .. suffix, "special", bg)
+            end
+        end
+
+        paint("NvimDapVirtualText", "muted")
+        paint("NvimDapVirtualTextChanged DapUIModifiedValue", "ui_accent", "stopped", "bold")
+        link("DiagnosticVirtualTextError", "NvimDapVirtualTextError")
+        link("DiagnosticVirtualTextInfo", "NvimDapVirtualTextInfo")
+    end
+end
+
 factories["celour.integrations.dropbar"] = function()
     return function(paint, link, p)
         -- Dropbar overlays the row, symbol and icon independently.
@@ -475,14 +522,11 @@ factories["celour.integrations.extras"] = function()
         link("Added", "MiniDiffSignAdd DiffviewStatusAdded NvimTreeGitNew")
         paint("SpectreReplace NeotestPassed OverseerSUCCESS", "hint")
         link("Removed", "MiniDiffSignDelete DiffviewStatusDeleted NvimTreeGitDeleted")
-        paint("NeotestFailed OverseerFAILURE DapBreakpoint DapUIStop", "error")
+        paint("NeotestFailed OverseerFAILURE", "error")
         link("Changed", "MiniDiffSignChange DiffviewStatusModified NvimTreeGitDirty")
-        link("DiagnosticInfo", "NeotestRunning OverseerRUNNING DapUIType")
-        link("Comment", "NvimDapVirtualText DapUIFloatBorder DapBreakpointRejected NeotestSkipped")
-        link("DiagnosticWarn", "DapStopped DapUIBreakpointsCurrentLine DapBreakpointCondition")
-        link("Title", "DapUIScope DapUIThread DapUIWatchesValue DapUIFrameName NeotestFocused")
-        link("Function", "DapUIFunction DapUIPlayPause DapUIRestart")
-        link("Visual", "DapStoppedLine DapUIBreakpointsLine")
+        link("DiagnosticInfo", "NeotestRunning OverseerRUNNING")
+        link("Comment", "NeotestSkipped")
+        link("Title", "NeotestFocused")
         link("TabLineFill", "MiniTablineFill")
         link("TabLine", "MiniTablineHidden MiniTablineVisible")
         link("TabLineSel", "MiniTablineCurrent")
@@ -604,6 +648,7 @@ factories["celour.integrations"] = function()
         "blink",
         "bookmarks",
         "bufferline",
+        "dap",
         "dropbar",
         "gitsigns",
         "grug_far",
@@ -1791,6 +1836,51 @@ factories["celour.runtime.bufferline"] = function()
     end
 end
 
+factories["celour.runtime.dap"] = function()
+    -- nvim-dap defaults to SignColumn for every sign. Keep custom icons and highlights.
+    local signs = { "DapBreakpoint", "DapBreakpointCondition", "DapBreakpointRejected", "DapLogPoint", "DapStopped" }
+
+    local function set_color(name, from, to)
+        local sign = vim.fn.sign_getdefined(name)[1]
+        if sign and sign.texthl == from then
+            vim.fn.sign_define(name, { texthl = to })
+            return true
+        end
+    end
+
+    return function(state)
+        local applied = {}
+        local function attach()
+            if not state.active or not package.loaded.dap then
+                return
+            end
+            for _, name in ipairs(signs) do
+                if set_color(name, "SignColumn", name) then
+                    applied[#applied + 1] = name
+                end
+            end
+            return true
+        end
+
+        if not attach() then
+            vim.schedule(function()
+                if state.active and not attach() then
+                    vim.api.nvim_create_autocmd("User", {
+                        group = state:group("Dap"),
+                        pattern = { "DapProgressUpdate", "LazyLoad" },
+                        callback = attach,
+                    })
+                end
+            end)
+        end
+        state:on_stop(function()
+            for _, name in ipairs(applied) do
+                set_color(name, name, "SignColumn")
+            end
+        end)
+    end
+end
+
 factories["celour.runtime.dropbar_cursor"] = function()
     -- Dropbar moves the Normal-mode cursor onto the disclosure arrow on click.
     -- guicursor is global, so restore the exact previous setting when focus leaves.
@@ -2041,7 +2131,7 @@ factories["celour.runtime"] = function()
                 end
             end
         end)
-        for _, name in ipairs({ "gitcommit", "windows", "dropbar_cursor", "bufferline", "null_macro" }) do
+        for _, name in ipairs({ "dap", "gitcommit", "windows", "dropbar_cursor", "bufferline", "null_macro" }) do
             if opts[name] ~= false then
                 require("celour.runtime." .. name)(state, opts, p)
             end

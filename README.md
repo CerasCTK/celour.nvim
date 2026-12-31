@@ -178,6 +178,7 @@ All switches below default to `true`. They control behavior independently of the
 
 | Switch | What Celour does when enabled |
 | --- | --- |
+| `dap` | Colors nvim-dap signs that use `SignColumn`. Keeps custom icons and highlight groups. |
 | `null_macro` | Uses the active C or C++ Tree-sitter parser to color `NULL` as a macro before the language server starts. |
 | `gitcommit` | Bolds the first 50 display columns of a commit subject. Honors `vim.g.gitcommit_summary_length`. |
 | `bufferline` | Matches slanted separators to the tab strip and carries the active underline across the edges. |
@@ -198,6 +199,7 @@ Celour defines highlights ahead of time. You can install a supported plugin late
 | Navigation and windows | [bookmarks.nvim](https://github.com/tomasky/bookmarks.nvim), Leap, Dropbar, nvim-navic, nvim-treesitter-context, numb.nvim, nvim-window-picker |
 | Files and search | Neo-tree, Snacks, Telescope, grug-far.nvim, Oil, mini.files, mini.pick |
 | Bars and icons | lualine, bufferline.nvim, mini.icons, mini.statusline, mini.tabline |
+| Debugging | nvim-dap, nvim-dap-ui, nvim-dap-virtual-text |
 | Git and indentation | Gitsigns, statuscol.nvim, mini.diff, Diffview, indent-blankline.nvim, mini.indentscope |
 | Dashboards | Alpha, Snacks, mini.starter |
 
