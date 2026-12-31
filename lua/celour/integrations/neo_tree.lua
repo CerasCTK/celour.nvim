@@ -1,6 +1,6 @@
 return function(paint, link)
     -- Neo-tree keeps its own groups for the source selector and floating panels.
-    link("Pmenu", "NeoTreeNormal NeoTreeNormalNC NeoTreeSignColumn")
+    paint("NeoTreeNormal NeoTreeNormalNC NeoTreeSignColumn", "fg", "panel")
     link("NormalFloat", "NeoTreeFloatNormal")
     link("FloatBorder", "NeoTreeFloatBorder")
     link("FloatTitle", "NeoTreeFloatTitle")

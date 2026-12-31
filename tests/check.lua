@@ -276,7 +276,25 @@ local function check_windows()
     contrast(hl("GitSignsChangeInline").bg, hl("GitSignsAddPreview").bg, 1.6, "replacement")
     assert(hl("GitSignsDeleteVirtLnInline").bg == hl("GitSignsDeleteInline").bg)
     assert(hl("GitSignsDeleteVirtLn").bg == hl("GitSignsDeletePreview").bg)
+    -- A sidebar must keep the same background past its last entry.
+    local panel = hl("NeoTreeEndOfBuffer").bg
+    for _, name in ipairs({
+        "NeoTreeNormal",
+        "NeoTreeNormalNC",
+        "NeoTreeSignColumn",
+        "NeoTreeTabActive",
+        "SnacksNormal",
+        "SnacksNormalNC",
+        "SnacksPicker",
+        "SnacksPickerBox",
+        "SnacksPickerInput",
+        "SnacksPickerList",
+        "SnacksPickerPanelBorder",
+    }) do
+        assert(hl(name).bg == panel, name .. " panel background")
+    end
     local popup = hl("Pmenu").bg
+    assert(popup ~= panel, "Popup and sidebar backgrounds must be independent")
     contrast(popup, hl("Normal").bg, 1.2, "popup on editor")
     contrast(hl("PmenuSel").bg, popup, 4.5, "popup selection")
     assert(hl("PmenuBorder").fg == hl("FloatBorder").fg)

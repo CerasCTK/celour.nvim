@@ -835,7 +835,7 @@ end
 factories["celour.integrations.neo_tree"] = function()
     return function(paint, link)
         -- Neo-tree keeps its own groups for the source selector and floating panels.
-        link("Pmenu", "NeoTreeNormal NeoTreeNormalNC NeoTreeSignColumn")
+        paint("NeoTreeNormal NeoTreeNormalNC NeoTreeSignColumn", "fg", "panel")
         link("NormalFloat", "NeoTreeFloatNormal")
         link("FloatBorder", "NeoTreeFloatBorder")
         link("FloatTitle", "NeoTreeFloatTitle")
@@ -942,7 +942,7 @@ factories["celour.integrations.snacks"] = function()
         link("CelourGitUntracked", "SnacksPickerGitStatusUntracked")
         link("CelourGitIgnored", "SnacksPickerGitStatusIgnored")
         -- Snacks Explorer, buffers and Git status use the same picker windows.
-        link("Pmenu", "SnacksNormal SnacksNormalNC SnacksPicker SnacksPickerBox SnacksPickerList SnacksPickerInput")
+        paint("SnacksNormal SnacksNormalNC SnacksPicker SnacksPickerBox SnacksPickerList SnacksPickerInput", "fg", "panel")
         link("NormalFloat", "SnacksPickerPreview")
         link("FloatTitle", "SnacksTitle SnacksWinTitle")
         link("FloatFooter", "SnacksFooter")

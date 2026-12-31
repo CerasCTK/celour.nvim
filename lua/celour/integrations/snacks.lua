@@ -9,7 +9,7 @@ return function(paint, link)
     link("CelourGitUntracked", "SnacksPickerGitStatusUntracked")
     link("CelourGitIgnored", "SnacksPickerGitStatusIgnored")
     -- Snacks Explorer, buffers and Git status use the same picker windows.
-    link("Pmenu", "SnacksNormal SnacksNormalNC SnacksPicker SnacksPickerBox SnacksPickerList SnacksPickerInput")
+    paint("SnacksNormal SnacksNormalNC SnacksPicker SnacksPickerBox SnacksPickerList SnacksPickerInput", "fg", "panel")
     link("NormalFloat", "SnacksPickerPreview")
     link("FloatTitle", "SnacksTitle SnacksWinTitle")
     link("FloatFooter", "SnacksFooter")
