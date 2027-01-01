@@ -327,6 +327,17 @@ local function check(key, mode)
         local snack = name == "Conflict" and "Unmerged" or name
         assert(hl("SnacksPickerGitStatus" .. snack).fg == fg, snack)
     end
+    local popup = hl("NoicePopupmenu")
+    local selected = hl("NoicePopupmenuSelected").bg
+    assert(hl("NoicePopupmenuBorder").bg == popup.bg)
+    contrast(selected, popup.bg, 1.18, "Noice selection on popup")
+    for _, bg in ipairs({ popup.bg, selected }) do
+        contrast(popup.fg, bg, 4.5, "Noice popup text")
+        contrast(hl("NoicePopupmenuMatch").fg, bg, 4.5, "Noice popup match")
+    end
+    for _, name in ipairs({ "Normal", "Insert", "Visual", "Replace", "Command" }) do
+        assert(vim.deep_equal(hl("MiniStatuslineMode" .. name), hl("StatusMode" .. name)))
+    end
     contrast(hl("TelescopePromptCounter").fg, hl("TelescopeNormal").bg, 7, "Telescope counter")
     contrast(hl("NoiceFormatLevelDebug").fg, hl("NoicePopup").bg, 7, "Noice log level")
     for suffix, role in pairs({

@@ -412,6 +412,9 @@ factories["celour"] = function()
         c.context_number = mix(c.muted, c.panel, 0.12)
         c.completion = mix(c.panel, c.menu, 0.15)
         c.popup = mix(c.bg, c.fg, 0.14)
+        -- Keep matched text readable on the selected row in light palettes.
+        c.popup_selection = mix(c.popup, c.menu, mode == "light" and 0.12 or 0.16)
+        c.code_block = c.code_block or c.cursor_line
         for role, tone in pairs(palettes.annotation_roles(key)) do
             c[role] = c[tone]
         end
@@ -501,11 +504,11 @@ factories["celour.integrations.blink"] = function()
         paint("BlinkCmpMenuSelection", nil, "completion")
         paint("BlinkCmpLabel CmpItemAbbr BlinkCmpKind CmpItemKind", "fg")
         paint("BlinkCmpLabelDescription BlinkCmpLabelDetail BlinkCmpSource CmpItemMenu", "muted")
-        link("PmenuMatch", "BlinkCmpLabelMatch CmpItemAbbrMatch CmpItemAbbrMatchFuzzy")
+        paint("BlinkCmpLabelMatch CmpItemAbbrMatch CmpItemAbbrMatchFuzzy", "ui_accent", nil, "bold")
         paint("BlinkCmpLabelDeprecated CmpItemAbbrDeprecated", "muted", nil, "strikethrough")
         link("PmenuSbar", "BlinkCmpScrollBarGutter")
         link("PmenuThumb", "BlinkCmpScrollBarThumb")
-        link("CursorLine", "BlinkCmpDocCursorLine")
+        paint("BlinkCmpDocCursorLine", nil, "cursor_line")
         paint("BlinkCmpDocSeparator", "rim")
         paint("BlinkCmpSignatureHelpActiveParameter", "ui_accent", "completion", "bold")
         -- Cover the standard completion kinds without loading the LSP client.
@@ -517,11 +520,15 @@ factories["celour.integrations.blink"] = function()
             Number = "Number Boolean",
             Type = "Class Struct Interface TypeParameter",
             Special = "Snippet Color",
-            BlinkCmpKind = "Constructor Field Variable Module Property Unit Enum File Reference Folder Event Operator",
         }) do
             for kind in kinds:gmatch("%S+") do
                 link(target, "BlinkCmpKind" .. kind .. " CmpItemKind" .. kind)
             end
+        end
+        local plain = "Constructor Field Variable Module Property Unit Enum File Reference Folder Event Operator"
+        for kind in plain:gmatch("%S+") do
+            link("BlinkCmpKind", "BlinkCmpKind" .. kind)
+            link("CmpItemKind", "CmpItemKind" .. kind)
         end
         link("Comment", "BlinkCmpGhostText CmpGhostText CopilotSuggestion")
     end
@@ -626,7 +633,7 @@ factories["celour.integrations.extras"] = function()
             "TelescopeTitle TelescopePromptTitle TelescopePreviewTitle TelescopeResultsTitle MiniPickBorderText"
         )
         link("Visual", "TelescopeSelection MiniPickMatchCurrent TroublePreview BqfPreviewCursor SearchLens SpectreSearch")
-        link("PmenuMatch", "TelescopeMatching MiniPickMatchRanges WhichKeyValue")
+        paint("TelescopeMatching MiniPickMatchRanges WhichKeyValue", "ui_accent", nil, "bold")
         link("Title", "TelescopePromptPrefix WhichKey WhichKeyGroup TroubleSource TroubleCount QuickerHeader")
         link("Function", "TelescopeResultsMethod")
         link("Structure", "TelescopeResultsStruct")
@@ -653,7 +660,7 @@ factories["celour.integrations.extras"] = function()
         link("CelourGitRenamed", "DiffviewStatusRenamed NvimTreeGitRenamed")
         link("CelourGitUntracked", "DiffviewStatusUntracked")
         link("CelourGitIgnored", "NvimTreeGitIgnored DiffviewStatusIgnored")
-        link("PmenuMatch", "TelescopePreviewMatch MiniPickMatchMarked")
+        paint("TelescopePreviewMatch MiniPickMatchMarked", "ui_accent", nil, "bold")
         link("CurSearch", "MiniJump2dSpot")
         link("NormalFloat", "TroubleNormalNC MiniFilesNormal")
         link("FloatBorder", "MiniFilesBorder")
@@ -671,13 +678,14 @@ factories["celour.integrations.extras"] = function()
         link("TabLine", "MiniTablineHidden MiniTablineVisible")
         link("TabLineSel", "MiniTablineCurrent")
         link("StatusLine", "MiniStatuslineFileinfo MiniStatuslineDevinfo MiniStatuslineFilename")
-        link("CurSearch", "MiniStatuslineModeNormal MiniStatuslineModeInsert MiniStatuslineModeVisual")
-        link("AlphaHeader", "DashboardHeader MiniStarterHeader")
+        for _, mode in ipairs({ "Normal", "Insert", "Visual", "Replace", "Command" }) do
+            link("StatusMode" .. mode, "MiniStatuslineMode" .. mode)
+        end
         link("Title", "LazyH1 MasonHeader")
         link("Comment", "DashboardFooter MiniStarterFooter")
         link("Special", "DashboardCenter DashboardShortCut MiniStarterItem")
         link("Function", "DashboardIcon MiniStarterItemPrefix LazyButtonActive MasonHighlight")
-        paint("AlphaHeader", "ui_accent", nil, "bold")
+        paint("AlphaHeader DashboardHeader MiniStarterHeader", "ui_accent", nil, "bold")
         paint("AlphaIcon", "folder")
         paint("AlphaButtons", "fg")
         paint("AlphaShortcut", "bright", nil, "bold")
@@ -705,7 +713,7 @@ factories["celour.integrations.extras"] = function()
         link("Delimiter", "RenderMarkdownBullet RenderMarkdownTableRow")
         link("Comment", "RenderMarkdownDash")
         link("Title", "RenderMarkdownTableHead")
-        link("CursorLine", "RenderMarkdownCode RenderMarkdownCodeInline")
+        paint("RenderMarkdownCode RenderMarkdownCodeInline", nil, "code_block")
         link("Type", "texCmd texMathCmd texEnvArgName")
         link("Special", "texMathZone texMathDelim")
     end
@@ -872,18 +880,21 @@ end
 factories["celour.integrations.noice"] = function()
     return function(paint, link)
         link("NormalFloat", "NoiceCmdlinePopup NoiceConfirm NoicePopup NoiceSplit NoiceMini")
-        link(
-            "FloatBorder",
-            "NoicePopupBorder NoiceSplitBorder NoiceConfirmBorder NoicePopupmenuBorder NoiceCmdlinePopupBorder"
-        )
+        link("FloatBorder", "NoicePopupBorder NoiceSplitBorder NoiceConfirmBorder NoiceCmdlinePopupBorder")
         link("FloatTitle", "NoiceCmdlinePopupTitle")
-        link("PmenuMatch", "NoiceCmdlineIcon NoiceCmdlineIconSearch NoiceCmdlinePopupBorderSearch NoiceLspProgressSpinner")
+        paint(
+            "NoiceCmdlineIcon NoiceCmdlineIconSearch NoiceCmdlinePopupBorderSearch NoiceLspProgressSpinner",
+            "ui_accent",
+            nil,
+            "bold"
+        )
         link("Title", "NoiceCmdlinePrompt NoiceFormatTitle NoiceLspProgressClient")
         paint("NoiceLspProgressTitle NoiceFormatKind NoiceFormatEvent", "subtle")
         paint("NoiceFormatLevelDebug NoiceFormatLevelTrace NoiceFormatLevelOff", "muted")
-        link("Pmenu", "NoicePopupmenu")
-        link("PmenuMatch", "NoicePopupmenuMatch")
-        link("BlinkCmpMenuSelection", "NoicePopupmenuSelected")
+        paint("NoicePopupmenu", "fg", "popup")
+        paint("NoicePopupmenuBorder", "rim", "popup")
+        paint("NoicePopupmenuMatch", "ui_accent", nil, "bold")
+        paint("NoicePopupmenuSelected", nil, "popup_selection")
         link("Cursor", "NoiceCursor")
         link("PmenuSbar", "NoiceScrollbar")
         link("PmenuThumb", "NoiceScrollbarThumb")
@@ -935,7 +946,7 @@ factories["celour.integrations.snacks"] = function()
         paint("SnacksIndent", "guide")
         paint("SnacksIndentScope", "muted")
         link("FloatBorder", "SnacksWinBorder")
-        link("PmenuMatch", "SnacksPickerMatch")
+        paint("SnacksPickerMatch SnacksPickerSearch", "ui_accent", nil, "bold")
         link("Comment", "SnacksPickerComment")
         link("CelourGitConflict", "SnacksPickerGitStatusUnmerged SnacksDiffConflict")
         link("CelourGitRenamed", "SnacksPickerGitStatusRenamed")
@@ -979,7 +990,6 @@ factories["celour.integrations.snacks"] = function()
         link("DiffDelete", "SnacksDiffDelete")
         link("Title", "SnacksDiffHeader")
         link("Comment", "SnacksDiffLabel")
-        link("PmenuMatch", "SnacksPickerSearch")
         link("CurSearch", "SnacksPickerJump")
         link("FloatBorder", "SnacksInputBorder")
         link("Added", "SnacksPickerGitStatusAdded")

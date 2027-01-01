@@ -43,6 +43,9 @@ function M.palette(opts)
     c.context_number = mix(c.muted, c.panel, 0.12)
     c.completion = mix(c.panel, c.menu, 0.15)
     c.popup = mix(c.bg, c.fg, 0.14)
+    -- Keep matched text readable on the selected row in light palettes.
+    c.popup_selection = mix(c.popup, c.menu, mode == "light" and 0.12 or 0.16)
+    c.code_block = c.code_block or c.cursor_line
     for role, tone in pairs(palettes.annotation_roles(key)) do
         c[role] = c[tone]
     end

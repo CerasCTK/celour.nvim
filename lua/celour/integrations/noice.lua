@@ -1,17 +1,20 @@
 return function(paint, link)
     link("NormalFloat", "NoiceCmdlinePopup NoiceConfirm NoicePopup NoiceSplit NoiceMini")
-    link(
-        "FloatBorder",
-        "NoicePopupBorder NoiceSplitBorder NoiceConfirmBorder NoicePopupmenuBorder NoiceCmdlinePopupBorder"
-    )
+    link("FloatBorder", "NoicePopupBorder NoiceSplitBorder NoiceConfirmBorder NoiceCmdlinePopupBorder")
     link("FloatTitle", "NoiceCmdlinePopupTitle")
-    link("PmenuMatch", "NoiceCmdlineIcon NoiceCmdlineIconSearch NoiceCmdlinePopupBorderSearch NoiceLspProgressSpinner")
+    paint(
+        "NoiceCmdlineIcon NoiceCmdlineIconSearch NoiceCmdlinePopupBorderSearch NoiceLspProgressSpinner",
+        "ui_accent",
+        nil,
+        "bold"
+    )
     link("Title", "NoiceCmdlinePrompt NoiceFormatTitle NoiceLspProgressClient")
     paint("NoiceLspProgressTitle NoiceFormatKind NoiceFormatEvent", "subtle")
     paint("NoiceFormatLevelDebug NoiceFormatLevelTrace NoiceFormatLevelOff", "muted")
-    link("Pmenu", "NoicePopupmenu")
-    link("PmenuMatch", "NoicePopupmenuMatch")
-    link("BlinkCmpMenuSelection", "NoicePopupmenuSelected")
+    paint("NoicePopupmenu", "fg", "popup")
+    paint("NoicePopupmenuBorder", "rim", "popup")
+    paint("NoicePopupmenuMatch", "ui_accent", nil, "bold")
+    paint("NoicePopupmenuSelected", nil, "popup_selection")
     link("Cursor", "NoiceCursor")
     link("PmenuSbar", "NoiceScrollbar")
     link("PmenuThumb", "NoiceScrollbarThumb")
