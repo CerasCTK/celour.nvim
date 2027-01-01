@@ -55,10 +55,13 @@ for _, key in ipairs({ "corona", "ocean", "iris", "moss", "camellia", "polaris" 
             local staged = hl("GitSignsStagedChange" .. suffix)
             assert(not staged.italic and staged.fg ~= hl("GitSignsChange" .. suffix).fg)
         end
-        assert(hl("GitSignsAddCul").fg == hl("NeoTreeGitAdded").fg)
-        assert(hl("GitSignsChange").fg == hl("NeoTreeGitModified").fg)
-        assert(hl("GitSignsDelete").fg == hl("NeoTreeGitDeleted").fg)
-        assert(hl("GitSignsUntracked").fg == hl("NeoTreeGitUntracked").fg)
+        local tree = hl("NeoTreeGitModified").fg
+        local picker = hl("SnacksPickerGitStatusModified").fg
+        local diff = hl("DiffChange").bg
+        api.nvim_set_hl(0, "GitSignsChange", { fg = 0x123456 })
+        assert(hl("NeoTreeGitModified").fg == tree)
+        assert(hl("SnacksPickerGitStatusModified").fg == picker)
+        assert(hl("DiffChange").bg == diff)
     end
 end
 vim.cmd.colorscheme("default")

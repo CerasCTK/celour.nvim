@@ -14,26 +14,46 @@ return function(c, git, mix)
         return cache[git]
     end
     local bg, line = luminance(c.bg), luminance(c.cursor_line)
-    local function staged(fg)
-        -- Fade toward the editor background, including on light themes.
-        for amount = 22, 2, -2 do
-            local color = mix(fg, c.bg, amount / 100)
-            local y = luminance(color)
-            if y >= 4.5 * math.max(bg, line) or y <= math.min(bg, line) / 4.5 then
-                return color
+    local dark = luminance(c.fg) > bg
+    local surface = dark and math.max(bg, line) or math.min(bg, line)
+    local function contrast(color)
+        local y = luminance(color)
+        return dark and y / surface or surface / y
+    end
+
+    -- Find the closest mix that still clears the contrast target.
+    local function tone(from, to, target)
+        local low, high = 0, 1
+        for _ = 1, 7 do
+            local mid = (low + high) / 2
+            if contrast(mix(from, to, mid)) >= target then
+                high = mid
+            else
+                low = mid
             end
         end
-        return fg
+        return mix(from, to, high)
     end
-    local combined = mix(git.modified, git.deleted, 0.5)
-    local colors = {
-        Changedelete = combined,
-        StagedAdd = staged(git.added),
-        StagedChange = staged(git.modified),
-        StagedChangedelete = staged(combined),
-        StagedDelete = staged(git.deleted),
-        StagedUntracked = staged(git.untracked),
-    }
+
+    local colors = {}
+    local function pair(kind, fg)
+        -- Keep staged signs legible on the cursor line. When fading alone
+        -- cannot separate the pair, strengthen only the unstaged gutter.
+        local target = math.max(4.55, contrast(fg) / 2.05)
+        local staged = tone(c.bg, mix(fg, c.muted, 0.18), target)
+        local minimum = 2 * contrast(staged)
+        if contrast(fg) < minimum then
+            fg = tone(fg, dark and "#FFFFFF" or "#000000", minimum)
+        end
+        colors[kind] = fg
+        colors["Staged" .. kind] = staged
+    end
+
+    pair("Add", git.added)
+    pair("Change", git.modified)
+    pair("Changedelete", mix(git.modified, git.deleted, 0.5))
+    pair("Delete", git.deleted)
+    pair("Untracked", git.untracked)
     cache[git] = colors
     return colors
 end

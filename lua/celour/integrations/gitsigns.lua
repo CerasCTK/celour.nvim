@@ -1,18 +1,18 @@
 local signs = {
-    Add = { "added", "add" },
-    Change = { "modified", "change" },
-    Changedelete = { "changedelete", "change" },
-    Delete = { "deleted", "delete" },
-    Topdelete = { "deleted", "delete" },
-    Untracked = { "untracked", "untracked" },
+    Add = "add",
+    Change = "change",
+    Changedelete = "change",
+    Delete = "delete",
+    Topdelete = "delete",
+    Untracked = "untracked",
 }
 
 return function(paint, link, p)
     for kind, role in pairs(signs) do
         local base = "GitSigns" .. kind
         local staged = "GitSignsStaged" .. kind
-        local fg = p.git[role[1]] or p.gutter[kind]
-        local dim = p.gutter[kind == "Topdelete" and "StagedDelete" or "Staged" .. kind]
+        local key = kind == "Topdelete" and "Delete" or kind
+        local fg, dim = p.gutter[key], p.gutter["Staged" .. key]
         local set = vim.api.nvim_set_hl
         set(0, base, { fg = fg })
         link(base, base .. "Nr")
@@ -20,7 +20,7 @@ return function(paint, link, p)
         set(0, staged, { fg = dim })
         link(staged, staged .. "Nr")
         set(0, staged .. "Cul", { fg = dim, bg = p.cursor_line, bold = true })
-        paint(base .. "Ln " .. staged .. "Ln", nil, role[2])
+        paint(base .. "Ln " .. staged .. "Ln", nil, role)
     end
 
     for _, kind in ipairs({ "Add", "Change", "Delete" }) do

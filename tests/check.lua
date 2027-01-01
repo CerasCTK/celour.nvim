@@ -249,7 +249,7 @@ local function check_windows()
     for _, kind in ipairs({ "Add", "Change", "Delete", "Topdelete", "Changedelete", "Untracked" }) do
         local base = "GitSigns" .. kind
         local staged = "GitSignsStaged" .. kind
-        assert(hl(staged).fg ~= hl(base).fg, staged)
+        contrast(hl(staged).fg, hl(base).fg, 2, staged .. " on " .. base)
         assert(
             contrast(hl(staged).fg, hl("Normal").bg, 4.5, staged) < contrast(hl(base).fg, hl("Normal").bg, 4.5, base)
         )
@@ -311,7 +311,7 @@ local function check_windows()
             contrast(hl(name).fg, hl(group).bg, 4.5, name .. " on " .. group)
         end
     end
-    assert(hl("GitSignsChange").fg == hl("SnacksPickerGitStatusModified").fg)
+    assert(hl("NeoTreeGitModified").fg == hl("SnacksPickerGitStatusModified").fg)
 end
 
 local function check(key, mode)
@@ -356,8 +356,10 @@ local function check(key, mode)
     end
     assert(hl("NeoTreeGitStaged").fg == hl("Added").fg)
     assert(hl("NeoTreeGitUnstaged").fg == hl("Changed").fg)
-    assert(hl("GitSignsUntracked").fg == hl("NeoTreeGitUntracked").fg)
-    assert(hl("GitSignsDelete").fg == hl("DiffDelete").fg)
+    assert(hl("DiffDelete").fg == tonumber(git.deleted:sub(2), 16))
+    for kind, color in pairs(require("celour").gutter(p, git)) do
+        assert(hl("GitSigns" .. kind).fg == tonumber(color:sub(2), 16), kind)
+    end
     assert(hl("DiagnosticError").fg == tonumber(p.error:sub(2), 16))
     local ui = tonumber(p.ui_accent:sub(2), 16)
     for group in ("AlphaHeader SnacksDashboardHeader MiniStarterHeader DashboardHeader"):gmatch("%S+") do
